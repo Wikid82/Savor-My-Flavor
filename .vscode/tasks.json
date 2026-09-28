@@ -1,0 +1,23 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "SMF: pull emdash + rebuild",
+      "type": "shell",
+      "command": "git -C ../emdash pull --ff-only && docker compose -f docker-compose.yml up -d --build",
+      "problemMatcher": []
+    },
+    {
+      "label": "SMF: redeploy (keep data)",
+      "type": "shell",
+      "command": "docker compose -f docker-compose.yml up -d --build",
+      "problemMatcher": []
+    },
+    {
+      "label": "SMF: redeploy + RESET data (re-seed)",
+      "type": "shell",
+      "command": "docker compose -f docker-compose.yml down -v && docker compose -f docker-compose.yml up -d --build",
+      "problemMatcher": []
+    }
+  ]
+}

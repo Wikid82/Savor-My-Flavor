@@ -1,0 +1,686 @@
+{
+	"$schema": "https://emdashcms.com/seed.schema.json",
+	"version": "1",
+	"meta": {
+		"name": "Savor My Flavor",
+		"description": "Website for Savor My Flavor",
+		"author": "Savor My Flavor"
+	},
+	"settings": {
+		"title": "Savor My Flavor",
+		"tagline": "Fresh, flavorful food made with care"
+	},
+	"blockTypes": [
+		{
+			"slug": "marketing_hero",
+			"label": "Hero",
+			"description": "A prominent page introduction with optional calls to action and media",
+			"category": "Marketing",
+			"currentVersion": 1,
+			"versions": [
+				{
+					"version": 1,
+					"fields": [
+						{
+							"slug": "anchor_id",
+							"label": "Anchor ID",
+							"type": "string",
+							"validation": {
+								"pattern": "^(?:$|[a-z][a-z0-9_-]*)$"
+							}
+						},
+						{
+							"slug": "headline",
+							"label": "Headline",
+							"type": "string",
+							"required": true
+						},
+						{
+							"slug": "subheadline",
+							"label": "Subheadline",
+							"type": "text"
+						},
+						{
+							"slug": "primary_cta_label",
+							"label": "Primary CTA label",
+							"type": "string"
+						},
+						{
+							"slug": "primary_cta_url",
+							"label": "Primary CTA URL",
+							"type": "string",
+							"validation": {
+								"pattern": "^(?:$|(?:https?://|mailto:|tel:|/(?!/)|#).+)$"
+							}
+						},
+						{
+							"slug": "secondary_cta_label",
+							"label": "Secondary CTA label",
+							"type": "string"
+						},
+						{
+							"slug": "secondary_cta_url",
+							"label": "Secondary CTA URL",
+							"type": "string",
+							"validation": {
+								"pattern": "^(?:$|(?:https?://|mailto:|tel:|/(?!/)|#).+)$"
+							}
+						},
+						{
+							"slug": "image",
+							"label": "Image",
+							"type": "image"
+						},
+						{
+							"slug": "centered",
+							"label": "Center the layout",
+							"type": "boolean",
+							"defaultValue": false
+						}
+					]
+				}
+			]
+		},
+		{
+			"slug": "marketing_features",
+			"label": "Features",
+			"description": "A grid of product or service features",
+			"category": "Marketing",
+			"currentVersion": 1,
+			"versions": [
+				{
+					"version": 1,
+					"fields": [
+						{
+							"slug": "anchor_id",
+							"label": "Anchor ID",
+							"type": "string",
+							"validation": {
+								"pattern": "^(?:$|[a-z][a-z0-9_-]*)$"
+							}
+						},
+						{
+							"slug": "headline",
+							"label": "Headline",
+							"type": "string",
+							"required": true
+						},
+						{
+							"slug": "subheadline",
+							"label": "Subheadline",
+							"type": "text"
+						},
+						{
+							"slug": "features",
+							"label": "Features",
+							"type": "repeater",
+							"required": true,
+							"validation": {
+								"minItems": 1,
+								"maxItems": 12,
+								"subFields": [
+									{
+										"slug": "icon",
+										"label": "Icon",
+										"type": "select",
+										"required": true,
+										"options": [
+											"zap",
+											"shield",
+											"users",
+											"chart",
+											"code",
+											"globe",
+											"heart",
+											"star",
+											"check",
+											"lock",
+											"clock",
+											"cloud"
+										]
+									},
+									{
+										"slug": "title",
+										"label": "Title",
+										"type": "string",
+										"required": true
+									},
+									{
+										"slug": "description",
+										"label": "Description",
+										"type": "text",
+										"required": true
+									}
+								]
+							}
+						}
+					]
+				}
+			]
+		},
+		{
+			"slug": "marketing_testimonials",
+			"label": "Testimonials",
+			"description": "Customer quotes and attribution",
+			"category": "Marketing",
+			"currentVersion": 1,
+			"versions": [
+				{
+					"version": 1,
+					"fields": [
+						{
+							"slug": "anchor_id",
+							"label": "Anchor ID",
+							"type": "string",
+							"validation": {
+								"pattern": "^(?:$|[a-z][a-z0-9_-]*)$"
+							}
+						},
+						{
+							"slug": "headline",
+							"label": "Headline",
+							"type": "string"
+						},
+						{
+							"slug": "testimonials",
+							"label": "Testimonials",
+							"type": "repeater",
+							"required": true,
+							"validation": {
+								"minItems": 1,
+								"maxItems": 12,
+								"subFields": [
+									{
+										"slug": "quote",
+										"label": "Quote",
+										"type": "text",
+										"required": true
+									},
+									{
+										"slug": "author",
+										"label": "Author name",
+										"type": "string",
+										"required": true
+									},
+									{
+										"slug": "role",
+										"label": "Role or title",
+										"type": "string"
+									},
+									{
+										"slug": "company",
+										"label": "Company",
+										"type": "string"
+									},
+									{
+										"slug": "avatar",
+										"label": "Avatar",
+										"type": "image"
+									}
+								]
+							}
+						}
+					]
+				}
+			]
+		},
+		{
+			"slug": "marketing_pricing",
+			"label": "Pricing",
+			"description": "A comparison of up to three pricing plans",
+			"category": "Marketing",
+			"currentVersion": 1,
+			"versions": [
+				{
+					"version": 1,
+					"fields": [
+						{
+							"slug": "anchor_id",
+							"label": "Anchor ID",
+							"type": "string",
+							"validation": {
+								"pattern": "^(?:$|[a-z][a-z0-9_-]*)$"
+							}
+						},
+						{
+							"slug": "headline",
+							"label": "Headline",
+							"type": "string"
+						},
+						{
+							"slug": "plans",
+							"label": "Plans",
+							"type": "repeater",
+							"required": true,
+							"validation": {
+								"minItems": 1,
+								"maxItems": 3,
+								"subFields": [
+									{
+										"slug": "name",
+										"label": "Plan name",
+										"type": "string",
+										"required": true
+									},
+									{
+										"slug": "price",
+										"label": "Price",
+										"type": "string",
+										"required": true
+									},
+									{
+										"slug": "period",
+										"label": "Period",
+										"type": "string"
+									},
+									{
+										"slug": "description",
+										"label": "Description",
+										"type": "text"
+									},
+									{
+										"slug": "features",
+										"label": "Features, one per line",
+										"type": "text"
+									},
+									{
+										"slug": "cta_label",
+										"label": "CTA label",
+										"type": "string",
+										"required": true
+									},
+									{
+										"slug": "cta_url",
+										"label": "CTA URL",
+										"type": "string",
+										"required": true
+									},
+									{
+										"slug": "highlighted",
+										"label": "Highlight this plan",
+										"type": "boolean"
+									}
+								]
+							}
+						}
+					]
+				}
+			]
+		},
+		{
+			"slug": "marketing_faq",
+			"label": "FAQ",
+			"description": "A list of frequently asked questions",
+			"category": "Marketing",
+			"currentVersion": 1,
+			"versions": [
+				{
+					"version": 1,
+					"fields": [
+						{
+							"slug": "anchor_id",
+							"label": "Anchor ID",
+							"type": "string",
+							"validation": {
+								"pattern": "^(?:$|[a-z][a-z0-9_-]*)$"
+							}
+						},
+						{
+							"slug": "headline",
+							"label": "Headline",
+							"type": "string"
+						},
+						{
+							"slug": "items",
+							"label": "Questions",
+							"type": "repeater",
+							"required": true,
+							"validation": {
+								"minItems": 1,
+								"maxItems": 12,
+								"subFields": [
+									{
+										"slug": "question",
+										"label": "Question",
+										"type": "string",
+										"required": true
+									},
+									{
+										"slug": "answer",
+										"label": "Answer",
+										"type": "text",
+										"required": true
+									}
+								]
+							}
+						}
+					]
+				}
+			]
+		}
+	],
+	"collections": [
+		{
+			"slug": "pages",
+			"label": "Pages",
+			"labelSingular": "Page",
+			"supports": [
+				"drafts",
+				"revisions",
+				"seo"
+			],
+			"fields": [
+				{
+					"slug": "title",
+					"label": "Title",
+					"type": "string",
+					"required": true
+				},
+				{
+					"slug": "content",
+					"label": "Content",
+					"type": "blocks",
+					"validation": {
+						"allowedTypes": [
+							"marketing_hero",
+							"marketing_features",
+							"marketing_testimonials",
+							"marketing_pricing",
+							"marketing_faq"
+						],
+						"maxItems": 20
+					}
+				}
+			]
+		}
+	],
+	"menus": [
+		{
+			"name": "primary",
+			"label": "Primary Navigation",
+			"items": [
+				{
+					"type": "custom",
+					"label": "Highlights",
+					"url": "/#features"
+				},
+				{
+					"type": "custom",
+					"label": "Menu",
+					"url": "/menu"
+				},
+				{
+					"type": "custom",
+					"label": "Contact",
+					"url": "/contact"
+				}
+			]
+		},
+		{
+			"name": "footer_product",
+			"label": "Footer: Product",
+			"items": [
+				{
+					"type": "custom",
+					"label": "Highlights",
+					"url": "/#features"
+				},
+				{
+					"type": "custom",
+					"label": "Menu",
+					"url": "/menu"
+				},
+				{
+					"type": "custom",
+					"label": "Contact",
+					"url": "/contact"
+				}
+			]
+		},
+		{
+			"name": "footer_company",
+			"label": "Footer: Company",
+			"items": [
+				{
+					"type": "custom",
+					"label": "Home",
+					"url": "/"
+				},
+				{
+					"type": "custom",
+					"label": "Highlights",
+					"url": "/#features"
+				},
+				{
+					"type": "custom",
+					"label": "Contact",
+					"url": "/contact"
+				}
+			]
+		},
+		{
+			"name": "footer_support",
+			"label": "Footer: Support",
+			"items": [
+				{
+					"type": "custom",
+					"label": "Menu",
+					"url": "/menu"
+				},
+				{
+					"type": "custom",
+					"label": "Contact",
+					"url": "/contact"
+				},
+				{
+					"type": "custom",
+					"label": "Email",
+					"url": "mailto:hello@savormyflavor.example"
+				}
+			]
+		}
+	],
+	"content": {
+		"pages": [
+			{
+				"id": "home",
+				"slug": "home",
+				"status": "published",
+				"data": {
+					"title": "Home",
+					"content": [
+						{
+							"_type": "marketing_hero",
+							"_version": 1,
+							"_key": "hero",
+							"headline": "Savor every flavor",
+							"subheadline": "Fresh, made-from-scratch food for your day, your gathering, or just because. Come hungry.",
+							"primary_cta_label": "See the Menu",
+							"primary_cta_url": "/menu",
+							"secondary_cta_label": "Get in Touch",
+							"secondary_cta_url": "/contact"
+						},
+						{
+							"_type": "marketing_features",
+							"_version": 1,
+							"_key": "features",
+							"anchor_id": "features",
+							"headline": "What makes us different",
+							"subheadline": "Simple ingredients, bold flavor, and a lot of care in every order.",
+							"features": [
+								{
+									"icon": "heart",
+									"title": "Made with Love",
+									"description": "Every dish is prepared from scratch with care, the way it should be."
+								},
+								{
+									"icon": "star",
+									"title": "Bold Flavor",
+									"description": "Seasonings and recipes built to make every bite memorable."
+								},
+								{
+									"icon": "check",
+									"title": "Fresh Ingredients",
+									"description": "Quality ingredients, prepared fresh, never rushed."
+								},
+								{
+									"icon": "clock",
+									"title": "Ready When You Are",
+									"description": "Order ahead and pick up fresh, or grab something on the spot."
+								},
+								{
+									"icon": "users",
+									"title": "Great for Groups",
+									"description": "Party trays and custom orders for family gatherings and events."
+								},
+								{
+									"icon": "globe",
+									"title": "Local Favorite",
+									"description": "Proudly serving our neighbors and community."
+								}
+							]
+						},
+						{
+							"_type": "marketing_testimonials",
+							"_version": 1,
+							"_key": "testimonials",
+							"headline": "What our customers say",
+							"testimonials": [
+								{
+									"quote": "Placeholder review: replace with a real customer quote.",
+									"author": "Customer Name",
+									"role": "Regular",
+									"company": ""
+								},
+								{
+									"quote": "Placeholder review: replace with a real customer quote.",
+									"author": "Customer Name",
+									"role": "Caterer client",
+									"company": ""
+								},
+								{
+									"quote": "Placeholder review: replace with a real customer quote.",
+									"author": "Customer Name",
+									"role": "Neighbor",
+									"company": ""
+								}
+							]
+						},
+						{
+							"_type": "marketing_faq",
+							"_version": 1,
+							"_key": "faq",
+							"headline": "Good to know",
+							"items": [
+								{
+									"question": "Where are you located?",
+									"answer": "Placeholder: add address or service area here."
+								},
+								{
+									"question": "What are your hours?",
+									"answer": "Placeholder: add opening hours here."
+								},
+								{
+									"question": "Do you take custom or large orders?",
+									"answer": "Yes. Get in touch with what you need and when, and we'll work it out with you."
+								},
+								{
+									"question": "Do you accommodate dietary needs?",
+									"answer": "Placeholder: let us know about allergies or dietary needs when you order."
+								}
+							]
+						}
+					]
+				}
+			},
+			{
+				"id": "menu",
+				"slug": "menu",
+				"status": "published",
+				"data": {
+					"title": "Menu",
+					"content": [
+						{
+							"_type": "marketing_hero",
+							"_version": 1,
+							"_key": "menu-hero",
+							"headline": "Our Menu",
+							"subheadline": "A taste of what's cooking. Items and prices are placeholders until the real menu is added.",
+							"centered": true
+						},
+						{
+							"_type": "marketing_pricing",
+							"_version": 1,
+							"_key": "menu-sections",
+							"plans": [
+								{
+									"name": "Savory",
+									"price": "Made fresh",
+									"description": "Hearty favorites",
+									"features": "Signature dish one\nSignature dish two\nSeasonal special\nSides",
+									"cta_label": "Order / Ask Us",
+									"cta_url": "/contact"
+								},
+								{
+									"name": "Sweet",
+									"price": "Baked daily",
+									"description": "Something for after",
+									"features": "Signature dessert\nSeasonal treat\nCookies & bars\nCustom cakes",
+									"cta_label": "Order / Ask Us",
+									"cta_url": "/contact",
+									"highlighted": true
+								},
+								{
+									"name": "Catering",
+									"price": "Custom quote",
+									"description": "For events and gatherings",
+									"features": "Party trays\nCustom menus\nPickup or delivery\nDietary options",
+									"cta_label": "Request a Quote",
+									"cta_url": "/contact"
+								}
+							]
+						},
+						{
+							"_type": "marketing_faq",
+							"_version": 1,
+							"_key": "menu-faq",
+							"headline": "Ordering FAQ",
+							"items": [
+								{
+									"question": "How far ahead should I order?",
+									"answer": "Placeholder: add lead times, e.g. 48 hours for large orders."
+								},
+								{
+									"question": "What payment methods do you accept?",
+									"answer": "Placeholder: add accepted payment methods."
+								},
+								{
+									"question": "Do you deliver?",
+									"answer": "Placeholder: add delivery/pickup details."
+								}
+							]
+						}
+					]
+				}
+			},
+			{
+				"id": "contact",
+				"slug": "contact",
+				"status": "published",
+				"data": {
+					"title": "Contact",
+					"content": [
+						{
+							"_type": "marketing_hero",
+							"_version": 1,
+							"_key": "contact-hero",
+							"headline": "Get in touch",
+							"subheadline": "Questions, custom orders, or catering? We'd love to hear from you.",
+							"centered": true
+						}
+					]
+				}
+			}
+		]
+	}
+}

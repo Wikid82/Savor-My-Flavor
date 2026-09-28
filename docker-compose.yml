@@ -1,0 +1,28 @@
+services:
+  savormyflavor:
+    build:
+      context: ../emdash
+      dockerfile: ../Savor-My-Flavor/Dockerfile
+      additional_contexts:
+        site: ./site
+    container_name: savor_my_flavor_site
+    ports:
+      - "4321:4321"
+    environment:
+      EMDASH_SITE_URL: https://savormyflavortestsite.hatfieldhosted.com
+      # Test site: emit noindex. Set to "false" at launch.
+      SMF_NOINDEX: "true"
+    volumes:
+      - smf-data:/app/data
+      - smf-uploads:/app/uploads
+    restart: unless-stopped
+    networks:
+      - smf
+
+volumes:
+  smf-data:
+  smf-uploads:
+
+networks:
+  smf:
+   name: smf

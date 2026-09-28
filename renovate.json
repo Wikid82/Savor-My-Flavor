@@ -1,0 +1,9 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "extends": ["config:recommended"],
+  "description": "Dependency versions come from the emdash monorepo (workspace:* / pnpm catalog), so pin to whatever emdash ships. Loosen these ignores when a CVE requires overriding a version.",
+  "ignorePaths": [
+    "site/package.json",
+    "Dockerfile"
+  ]
+}
