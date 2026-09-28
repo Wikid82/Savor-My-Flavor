@@ -22,3 +22,25 @@
 	--color-accent-soft: #a63a4a;
 	--color-danger: light-dark(#b91c1c, #f87171);
 }
+
+/* Forms plugin: it hard-codes a white field background but inherits the text
+   colour, which made typed text invisible in dark mode. Tie both to theme tokens. */
+.ec-form {
+	--ec-form-field-bg: var(--color-surface);
+	--ec-form-field-border: 1px solid var(--color-border);
+	--ec-form-help-color: var(--color-muted);
+	--ec-form-submit-bg: var(--color-brand-strong);
+	--ec-form-submit-color: var(--color-on-brand);
+}
+
+.ec-form-input,
+.ec-form select,
+.ec-form textarea {
+	color: var(--color-text);
+}
+
+.ec-form-input:focus,
+.ec-form select:focus,
+.ec-form textarea:focus {
+	outline-color: var(--color-brand);
+}
