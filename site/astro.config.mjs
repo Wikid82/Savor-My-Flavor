@@ -1,5 +1,6 @@
 import node from "@astrojs/node";
 import react from "@astrojs/react";
+import { formsPlugin } from "@emdash-cms/plugin-forms";
 import icon from "astro-iconset";
 import { defineConfig, fontProviders } from "astro/config";
 import emdash, { local } from "emdash/astro";
@@ -41,6 +42,7 @@ export default defineConfig({
 			},
 		}),
 		emdash({
+			plugins: [formsPlugin()],
 			database: sqlite({ url: "file:./data.db" }),
 			storage: local({
 				directory: "./uploads",

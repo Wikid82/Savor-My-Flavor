@@ -22,7 +22,9 @@ RUN rm -rf templates/marketing
 COPY --from=site . templates/marketing/
 
 RUN sed -i '/slidev/d' pnpm-workspace.yaml
-RUN pnpm install --frozen-lockfile
+# The forms plugin is added to the overlaid site's package.json, which the
+# emdash lockfile does not know about, so the lockfile must be allowed to update.
+RUN pnpm install --no-frozen-lockfile
 
 # ---- Build ----
 FROM deps AS build
