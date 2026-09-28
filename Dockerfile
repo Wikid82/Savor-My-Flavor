@@ -17,29 +17,39 @@ COPY demos/ demos/
 COPY docs/package.json docs/package.json
 COPY e2e/fixture/package.json e2e/fixture/package.json
 
-# Overlay our site over the stock marketing template
+# Overlay only the site's package.json for install, so site source edits don't
+# invalidate the (slow) dependency install layer. The full site is overlaid in
+# the build stage below.
 RUN rm -rf templates/marketing
-COPY --from=site . templates/marketing/
+COPY --from=site package.json templates/marketing/package.json
 
 RUN sed -i '/slidev/d' pnpm-workspace.yaml
 # The forms plugin is added to the overlaid site's package.json, which the
 # emdash lockfile does not know about, so the lockfile must be allowed to update.
-RUN pnpm install --no-frozen-lockfile
+# pnpm store is kept in a BuildKit cache mount so reinstalls skip re-downloading.
+RUN --mount=type=cache,id=smf-pnpm-store,target=/pnpm/store \
+    pnpm install --no-frozen-lockfile --store-dir /pnpm/store
 
 # ---- Build ----
 FROM deps AS build
 
 COPY . .
-# COPY . . brings the stock template back; re-apply the overlay
-RUN rm -rf templates/marketing
-COPY --from=site . templates/marketing/
 
 RUN sed -i '/slidev/d;/verifyDepsBeforeRun/d' pnpm-workspace.yaml
-RUN sed -i 's|file:./data.db|file:./data/data.db|' templates/marketing/astro.config.mjs
 
 ENV NODE_OPTIONS=--max-old-space-size=4096
 
-RUN pnpm build && pnpm --filter @emdash-cms/template-marketing build
+# Build the emdash packages BEFORE overlaying the site. `pnpm build` only builds
+# ./packages/**, so this layer stays cached across site-only changes.
+RUN pnpm build
+
+# COPY . . brought the stock template back; re-apply the overlay
+RUN rm -rf templates/marketing
+COPY --from=site . templates/marketing/
+
+RUN sed -i 's|file:./data.db|file:./data/data.db|' templates/marketing/astro.config.mjs
+
+RUN pnpm --filter @emdash-cms/template-marketing build
 
 RUN pnpm --filter @emdash-cms/template-marketing deploy /deploy --prod --legacy
 
