@@ -27,4 +27,4 @@ wordpress/wp-content/uploads/*-backups/
 .DS_Store
 
 # Claude Code local config/skills
-.claude/
+.claude/skills/
