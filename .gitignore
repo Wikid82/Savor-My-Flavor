@@ -29,5 +29,6 @@ wordpress/wp-content/uploads/*-backups/
 # Claude Code local config/skills
 .claude/skills/
 
-# DB dumps contain user emails/password hashes; repo is public
+# Timestamped dumps stay local; only db-latest.sql (no wp_users) is tracked
 backup/*.sql
+!backup/db-latest.sql
