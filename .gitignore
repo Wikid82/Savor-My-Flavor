@@ -1,5 +1,23 @@
 .env
 
-# Volumes
-db/**
-wordpress/**
+# MySQL data dir (binary, root-owned, not safe to back up via git; use mysqldump)
+db/
+
+# WordPress: back up only wp-content, not core
+wordpress/*
+!wordpress/wp-content/
+wordpress/wp-content/*
+!wordpress/wp-content/themes/
+!wordpress/wp-content/plugins/
+!wordpress/wp-content/uploads/
+!wordpress/wp-content/fonts/
+
+# Generated / transient inside wp-content
+wordpress/wp-content/**/cache/
+wordpress/wp-content/**/node_modules/
+wordpress/wp-content/**/*.log
+wordpress/wp-content/uploads/backup*/
+wordpress/wp-content/uploads/*-backups/
+
+# OS / editor junk
+.DS_Store
