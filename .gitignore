@@ -7,10 +7,14 @@ db/
 wordpress/*
 !wordpress/wp-content/
 wordpress/wp-content/*
-!wordpress/wp-content/themes/
-!wordpress/wp-content/plugins/
 !wordpress/wp-content/uploads/
 !wordpress/wp-content/fonts/
+
+# Third-party plugins/themes are reinstallable; see wordpress-manifest.txt.
+# To track a custom theme/plugin, add e.g.:
+#   !wordpress/wp-content/themes/
+#   wordpress/wp-content/themes/*
+#   !wordpress/wp-content/themes/my-child-theme/
 
 # Generated / transient inside wp-content
 wordpress/wp-content/**/cache/
