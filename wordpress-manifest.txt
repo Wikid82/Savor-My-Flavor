@@ -1,0 +1,13 @@
+# Installed themes/plugins (name  version). Reinstall from wordpress.org.
+themes/astra  4.14.0
+themes/designexo  18.0.7
+themes/food-studio  1.3
+themes/food-truck-lite  1.1.4
+themes/shuttle-restaurant  1.0.1
+themes/shuttle  1.6.0
+themes/twentytwentyfive  1.5
+themes/twentytwentyfour  1.6
+themes/twentytwentythree  1.7
+plugins/akismet  5.7.2
+plugins/tlp-food-menu  6.0.5
+plugins/woocommerce  11.1.2
