@@ -1,0 +1,19 @@
+{
+  "enabledPlugins": {
+  },
+  "worktree": {
+    "bgIsolation": "none"
+   },
+  "attribution": {
+     "sessionUrl": false,
+     "commit": "",
+     "pr": ""
+  },
+  "permissions": {
+    "allow": [
+      "Bash(git:*)",
+      "Bash(gh issue view:*)",
+      "Bash(grep:*)"
+    ]
+  }
+}
