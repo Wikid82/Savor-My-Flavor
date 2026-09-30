@@ -1,0 +1,11 @@
+#!/usr/bin/env bash
+# Dump the WordPress database from the SMF-DB container to backup/.
+# Credentials are read from inside the container, never from the host command line.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+out="backup/db-$(date +%Y%m%d-%H%M%S).sql"
+docker exec SMF-DB sh -c 'mysqldump --single-transaction --no-tablespaces -u"$MYSQL_USER" -p"$MYSQL_PASSWORD" "$MYSQL_DATABASE"' > "$out"
+cp "$out" backup/db-latest.sql
+# keep the 10 most recent timestamped dumps
+ls -1t backup/db-2*.sql | tail -n +11 | xargs -r rm --
+echo "Wrote $out ($(du -h "$out" | cut -f1))"
