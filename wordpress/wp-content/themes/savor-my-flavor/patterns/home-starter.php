@@ -7,8 +7,8 @@
  * Keywords: home, hero, food truck
  */
 ?>
-<!-- wp:cover {"dimRatio":0,"overlayColor":"orange","minHeight":420,"isDark":false,"align":"full","layout":{"type":"constrained"}} -->
-<div class="wp-block-cover alignfull is-light" style="min-height:420px"><span aria-hidden="true" class="wp-block-cover__background has-orange-background-color has-background-dim-0 has-background-dim"></span><div class="wp-block-cover__inner-container">
+<!-- wp:cover {"dimRatio":100,"overlayColor":"orange","minHeight":420,"isDark":false,"align":"full","layout":{"type":"constrained"}} -->
+<div class="wp-block-cover alignfull is-light" style="min-height:420px"><span aria-hidden="true" class="wp-block-cover__background has-orange-background-color has-background-dim-100 has-background-dim"></span><div class="wp-block-cover__inner-container">
 <!-- wp:heading {"textAlign":"center","level":1,"textColor":"dark-grey"} -->
 <h1 class="wp-block-heading has-text-align-center has-dark-grey-color has-text-color"><?php echo esc_html_x( 'Headline goes here', 'placeholder', 'savor-my-flavor' ); ?></h1>
 <!-- /wp:heading -->
