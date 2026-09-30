@@ -11,10 +11,10 @@ wordpress/wp-content/*
 !wordpress/wp-content/fonts/
 
 # Third-party plugins/themes are reinstallable; see wordpress-manifest.txt.
-# To track a custom theme/plugin, add e.g.:
-#   !wordpress/wp-content/themes/
-#   wordpress/wp-content/themes/*
-#   !wordpress/wp-content/themes/my-child-theme/
+# Only the custom theme is tracked.
+!wordpress/wp-content/themes/
+wordpress/wp-content/themes/*
+!wordpress/wp-content/themes/savor-my-flavor/
 
 # Generated / transient inside wp-content
 wordpress/wp-content/**/cache/
