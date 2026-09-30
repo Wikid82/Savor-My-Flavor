@@ -4,7 +4,7 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 out="backup/db-$(date +%Y%m%d-%H%M%S).sql"
-docker exec SMF-DB sh -c 'mysqldump --single-transaction --no-tablespaces -u"$MYSQL_USER" -p"$MYSQL_PASSWORD" "$MYSQL_DATABASE"' > "$out"
+docker exec SMF-DB sh -c 'MYSQL_PWD="$MYSQL_PASSWORD" mysqldump --skip-lock-tables --skip-masking-policies --set-gtid-purged=OFF --no-tablespaces -u"$MYSQL_USER" "$MYSQL_DATABASE"' > "$out" || { rm -f "$out"; exit 1; }
 cp "$out" backup/db-latest.sql
 # keep the 10 most recent timestamped dumps
 ls -1t backup/db-2*.sql | tail -n +11 | xargs -r rm --
