@@ -9,4 +9,5 @@ docs
 .env
 .env.*
 !.env.example
-**.code-workspace
+*.code-workspace
+renovate.json
