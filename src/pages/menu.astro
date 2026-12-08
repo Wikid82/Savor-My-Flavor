@@ -1,0 +1,53 @@
+---
+import Layout from '../layouts/Layout.astro';
+import { getCollection } from 'astro:content';
+
+const items = await getCollection('menu');
+
+const currencyFormatter = new Intl.NumberFormat('en-US', {
+  style: 'currency',
+  currency: 'USD',
+});
+
+const groups = new Map<string, typeof items>();
+for (const item of items) {
+  const category = item.data.category;
+  const group = groups.get(category) ?? [];
+  group.push(item);
+  groups.set(category, group);
+}
+const sortedCategories = [...groups.keys()].sort((a, b) => a.localeCompare(b));
+---
+
+<Layout title="Menu | Savor My Flavor">
+	<div class="max-w-4xl mx-auto px-4 py-12">
+		<h1 class="text-4xl font-bold text-brand-red mb-8">Menu</h1>
+
+		{sortedCategories.length === 0 && (
+			<p class="text-brand-grey-dark">The menu is being updated. Check back soon.</p>
+		)}
+
+		{sortedCategories.map((category) => (
+			<section class="mb-10">
+				<h2 class="text-2xl font-bold text-brand-red mb-4">{category}</h2>
+				<div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+					{groups.get(category)!.map((item) => (
+						<div class="card bg-white shadow-sm border border-brand-grey-light">
+							<div class="card-body">
+								<div class="flex items-start justify-between gap-4">
+									<h3 class="card-title text-brand-grey-dark">{item.data.name}</h3>
+									<span class="text-brand-red font-semibold whitespace-nowrap">
+										{currencyFormatter.format(item.data.price)}
+									</span>
+								</div>
+								{item.data.description && (
+									<p class="text-brand-grey-dark">{item.data.description}</p>
+								)}
+							</div>
+						</div>
+					))}
+				</div>
+			</section>
+		))}
+	</div>
+</Layout>
