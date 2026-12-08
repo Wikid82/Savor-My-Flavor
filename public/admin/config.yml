@@ -19,10 +19,17 @@ collections:
     create: true
     extension: json
     format: json
+    # Decap derives a new entry's filename/slug from this field. Without
+    # it, Decap falls back to looking for a field named "title" or "path" -
+    # neither exists on this collection - and saving a brand-new entry
+    # throws inside Decap's slug-formatting code (editing an existing entry
+    # still worked, since it already has a filename). "name" is the closest
+    # thing this collection has to a title.
+    identifier_field: name
     fields:
       - { label: Name, name: name, widget: string }
       - { label: Description, name: description, widget: text, required: false }
-      - { label: Price, name: price, widget: number, value_type: float }
+      - { label: Price, name: price, widget: number, value_type: float, min: 0, step: 0.01 }
       - { label: Category, name: category, widget: string }
   - name: schedule
     label: Weekly Schedule
@@ -30,6 +37,18 @@ collections:
     create: true
     extension: json
     format: json
+    # Same fix as the menu collection above - "locationName" stands in for
+    # the missing title/path field so creating a new entry doesn't throw.
+    identifier_field: locationName
+    # Without a custom slug, two entries that share a locationName (e.g.
+    # the same park visited on two different days) would generate the same
+    # filename and silently collide/overwrite each other. Prefixing with
+    # the day keeps each weekday's entry in its own file.
+    # NOTE: this collection has its own field named "day", which collides
+    # with Decap's built-in "{{day}}" slug tag (day-of-month of the entry's
+    # date, not this field). The explicit "fields." prefix is required to
+    # reference our custom field instead of the built-in one.
+    slug: "{{fields.day}}-{{slug}}"
     fields:
       - { label: Day, name: day, widget: select, options: [Monday, Tuesday, Wednesday, Thursday, Friday, Saturday, Sunday] }
       - { label: Start Time, name: startTime, widget: string }

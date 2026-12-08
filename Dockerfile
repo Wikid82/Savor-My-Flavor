@@ -4,9 +4,11 @@
 # Node build stage, then serve the result with nginx. No Node runtime (and
 # none of its dependencies) ships in the final image.
 #
-# Rebuild/restart (also used by the Task 14 webhook and the Task 15 VS Code
-# task - keep this exact):
+# Rebuild/restart manually (Task 15's VS Code task runs this exact
+# command):
 #   docker compose build site && docker compose up -d site
+# The Task 14 webhook runs a DIFFERENT, longer command that pulls from
+# origin/main first - see docker-compose.yml's `webhook` service for why.
 
 # ---- Stage 1: build ----
 # node:20-alpine (as the task brief specified) is EOL and affected by

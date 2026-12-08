@@ -4,10 +4,15 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Content Manager</title>
-    <!-- Decap CMS requires this redirect for the GitHub OAuth flow -->
   </head>
   <body>
-    <!-- Include the script that builds the CMS app -->
-    <script src="https://unpkg.com/decap-cms@^3/dist/decap-cms.js"></script>
+    <!-- Include the script that builds the CMS app.
+         Pinned to a specific v3 release (not a floating "^3" range) so
+         Renovate can track/bump it deliberately and a compromised upstream
+         release can't silently start running with this OAuth proxy's
+         broad "repo" scope token. No subresource-integrity hash yet - that
+         needs an actual network fetch against this URL to compute, which
+         wasn't done in this pass; adding one is a good follow-up. -->
+    <script src="https://unpkg.com/decap-cms@3.19.0/dist/decap-cms.js"></script>
   </body>
 </html>

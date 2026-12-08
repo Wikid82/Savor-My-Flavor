@@ -1,21 +1,23 @@
 ---
 import Layout from '../layouts/Layout.astro';
 import { getCollection } from 'astro:content';
-import { getTodaysEntry } from '../lib/today-location';
 
+// "Today's location" has to be computed in the visitor's browser, not at
+// build time: a static site's build-time pick of "today" freezes at
+// whatever day the last rebuild happened to run on (see the design doc's
+// "'Current location' on a static site" section, which also explicitly
+// rejected a timed rebuild for the same reason). So every schedule entry
+// is rendered into the page as data, and a client-side script (below)
+// picks "today" and fills in the card once it runs. The markup below is
+// the no-JS/not-yet-run fallback - it always shows the "no stop scheduled"
+// message by default, which the script replaces if it finds a match.
 const rawEntries = await getCollection('schedule');
 const entries = rawEntries.map((entry) => entry.data);
-
-const todaysEntry = getTodaysEntry(entries);
 
 const WEEKDAY_ORDER = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
 const sortedEntries = [...entries].sort(
   (a, b) => WEEKDAY_ORDER.indexOf(a.day) - WEEKDAY_ORDER.indexOf(b.day)
 );
-
-const mapSrc = todaysEntry
-  ? `https://maps.google.com/maps?q=${encodeURIComponent(todaysEntry.address)}&output=embed`
-  : null;
 ---
 
 <Layout title="Schedule | Savor My Flavor">
@@ -24,33 +26,63 @@ const mapSrc = todaysEntry
 
 		<section class="mb-10">
 			<h2 class="text-2xl font-bold text-brand-red mb-4">Today</h2>
-			{todaysEntry ? (
-				<div class="card bg-white shadow-sm border border-brand-grey-light">
-					<div class="card-body">
-						<h3 class="card-title text-brand-grey-dark">{todaysEntry.locationName}</h3>
-						<p class="text-brand-grey-dark">{todaysEntry.address}</p>
-						<p class="text-brand-grey-dark">
-							{todaysEntry.startTime} &ndash; {todaysEntry.endTime}
-						</p>
-						{mapSrc && (
-							<div class="mt-4 aspect-video w-full overflow-hidden rounded-box border border-brand-grey-light">
-								<iframe
-									src={mapSrc}
-									class="w-full h-full"
-									loading="lazy"
-									referrerpolicy="no-referrer-when-downgrade"
-									title={`Map to ${todaysEntry.locationName}`}
-								></iframe>
-							</div>
-						)}
+
+			<!-- Default/fallback, shown until (or unless) the client script below
+			     runs and finds a match for today. -->
+			<p id="today-fallback" class="text-brand-grey-dark">
+				No stop scheduled today &mdash; check our Facebook page.
+			</p>
+
+			<!-- Filled in and unhidden by the client script if today matches a
+			     schedule entry. Stays empty/hidden otherwise. -->
+			<div id="today-card" class="card bg-white shadow-sm border border-brand-grey-light hidden">
+				<div class="card-body">
+					<h3 id="today-location-name" class="card-title text-brand-grey-dark"></h3>
+					<p id="today-address" class="text-brand-grey-dark"></p>
+					<p id="today-time" class="text-brand-grey-dark"></p>
+					<div class="mt-4 aspect-video w-full overflow-hidden rounded-box border border-brand-grey-light">
+						<iframe
+							id="today-map"
+							class="w-full h-full"
+							loading="lazy"
+							referrerpolicy="no-referrer-when-downgrade"
+							title="Map to today's location"
+						></iframe>
 					</div>
 				</div>
-			) : (
-				<p class="text-brand-grey-dark">
-					No stop scheduled today &mdash; check our Facebook page.
-				</p>
-			)}
+			</div>
 		</section>
+
+		<!-- All schedule entries, for the client script to read - never
+		     pre-selected at build time (see comment above). -->
+		<script type="application/json" id="schedule-data" set:html={JSON.stringify(entries)} />
+
+		<script>
+			import { getTodaysEntry } from '../lib/today-location';
+
+			const dataEl = document.getElementById('schedule-data');
+			const entries = dataEl ? JSON.parse(dataEl.textContent || '[]') : [];
+			const todaysEntry = getTodaysEntry(entries);
+
+			if (todaysEntry) {
+				const fallback = document.getElementById('today-fallback');
+				const card = document.getElementById('today-card');
+				const nameEl = document.getElementById('today-location-name');
+				const addressEl = document.getElementById('today-address');
+				const timeEl = document.getElementById('today-time');
+				const mapEl = document.getElementById('today-map');
+
+				if (nameEl) nameEl.textContent = todaysEntry.locationName;
+				if (addressEl) addressEl.textContent = todaysEntry.address;
+				if (timeEl) timeEl.textContent = `${todaysEntry.startTime} – ${todaysEntry.endTime}`;
+				if (mapEl instanceof HTMLIFrameElement) {
+					mapEl.src = `https://maps.google.com/maps?q=${encodeURIComponent(todaysEntry.address)}&output=embed`;
+					mapEl.title = `Map to ${todaysEntry.locationName}`;
+				}
+				if (fallback) fallback.classList.add('hidden');
+				if (card) card.classList.remove('hidden');
+			}
+		</script>
 
 		<section>
 			<h2 class="text-2xl font-bold text-brand-red mb-4">Weekly Schedule</h2>

@@ -34,10 +34,11 @@ name: smf
 
 services:
   # Savor My Flavor - the production Astro site, built to static files and
-  # served by nginx (see Dockerfile). Rebuild/restart after content or code
-  # changes (Task 14's webhook and Task 15's VS Code task both run this
-  # exact command):
+  # served by nginx (see Dockerfile). Rebuild/restart manually after code
+  # changes via Task 15's VS Code task, which runs this exact command:
   #   docker compose build site && docker compose up -d site
+  # Task 14's webhook runs a DIFFERENT command that pulls first - see the
+  # `webhook` service below for why these two intentionally differ.
   site:
     build:
       context: .
@@ -56,13 +57,46 @@ services:
   # Webhook-triggered rebuild service (Task 14). GitHub's repo webhook
   # (Settings > Webhooks) POSTs here on every push; after verifying the
   # request's HMAC-SHA256 signature and that it's a push to main, this
-  # service runs the exact command above to rebuild/restart `site`.
+  # service pulls the latest main and rebuilds/restarts `site`:
+  #   git pull --ff-only origin main && docker compose build site && docker compose up -d site
   #
-  # Needs the host's Docker socket to issue that command, and the compose
-  # project directory so `docker compose` here knows what "site" is - this
-  # is the only host access this container gets; the server only ever runs
-  # the one fixed rebuild command (see docker/webhook/server.ts), never
-  # data taken from the request.
+  # NOTE this is deliberately NOT the same command as the one documented
+  # above the `site` service and used by .vscode/tasks.json's manual
+  # "Rebuild site" task. The webhook exists specifically to bring in code
+  # that Decap CMS committed on GitHub, so it has to fetch that commit
+  # first - a plain rebuild would just recompile whatever is already
+  # checked out locally, which is exactly the bug this fixes (CMS edits
+  # never reaching the live site). The manual task rebuilds code a
+  # developer already has checked out locally and should NOT silently pull
+  # over local, possibly-uncommitted work - so it skips the pull step. The
+  # `--ff-only` flag means the pull fails loudly (no rebuild happens) rather
+  # than force-merging if this checkout has diverged from origin/main.
+  #
+  # Needs the host's Docker socket to issue the rebuild command, and the
+  # compose project directory so `docker compose` here knows what "site" is
+  # and `git pull` has something to update - this is the only host access
+  # this container gets; the server only ever runs the one fixed rebuild
+  # command (see docker/webhook/server.ts), never data taken from the
+  # request.
+  #
+  # Mounted read-write (not read-only) because `git pull` has to write to
+  # the working tree and .git/ to bring in new commits - this is the
+  # change from the original read-only mount. If the real GitHub repo ends
+  # up private, `git pull` here will also need read access to it; the
+  # deferred fix for that is a read-only deploy key (GitHub Settings >
+  # Deploy keys) added to the repo and an SSH remote/known_hosts configured
+  # in this container - NOT done here, since this worktree has no real
+  # GitHub remote to register a deploy key against.
+  #
+  # DEPLOYMENT PRECONDITION: a read-write mount alone isn't enough - the
+  # container's unprivileged `webhook` user (entrypoint.sh) also needs
+  # actual Unix write permission on this checkout, which it gets only by
+  # joining whatever group owns the directory on the host (same trick
+  # entrypoint.sh already uses for the Docker socket). That means the
+  # checkout on the VPS must actually be group-writable (e.g. `chmod -R
+  # g+w .` once after cloning) - confirmed by testing this exact mount+pull
+  # flow in a container locally; a 755-permissioned checkout fails `git
+  # pull` with a permission error (logged, not silent) until this is set.
   #
   # The project directory is bind-mounted at the SAME absolute path (${PWD}
   # at `docker compose up` time - run compose from the repo root, as
@@ -84,7 +118,7 @@ services:
       WEBHOOK_SECRET: ${WEBHOOK_SECRET}
     volumes:
       - /var/run/docker.sock:/var/run/docker.sock
-      - ${PWD}:${PWD}:ro
+      - ${PWD}:${PWD}
     working_dir: ${PWD}
     # Not published to the host by default: GitHub's webhook needs to reach
     # this over the internet, so put it behind the reverse proxy on
@@ -104,8 +138,11 @@ services:
       # upstream repo, which throws before the server starts listening.
       OAUTH_GITHUB_CLIENT_ID: ${OAUTH_CLIENT_ID}
       OAUTH_GITHUB_CLIENT_SECRET: ${OAUTH_CLIENT_SECRET}
-      # Optional. Defaults to "repo" (read/write access to the single repo)
-      # if unset.
+      # Optional. Defaults to "repo" if unset. NOTE: GitHub's "repo" OAuth
+      # scope grants read/write access to EVERY public and private repo the
+      # authenticating GitHub user can reach - not just this one. See
+      # .env.example for the narrower "public_repo" alternative if the real
+      # repo ends up public.
       OAUTH_GITHUB_SCOPE: ${OAUTH_SCOPE:-repo}
       HOST: 0.0.0.0
       PORT: 8000

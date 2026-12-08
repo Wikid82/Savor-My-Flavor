@@ -1,16 +1,27 @@
 ---
 import Layout from '../layouts/Layout.astro';
+import { getCollection } from 'astro:content';
 import { facebookUrl } from '../lib/site-info';
 
-const hours = [
-  { day: 'Monday', hours: 'Closed' },
-  { day: 'Tuesday', hours: '11:00 AM – 2:00 PM' },
-  { day: 'Wednesday', hours: '11:00 AM – 2:00 PM' },
-  { day: 'Thursday', hours: '11:00 AM – 7:00 PM' },
-  { day: 'Friday', hours: '11:00 AM – 8:00 PM' },
-  { day: 'Saturday', hours: '12:00 PM – 8:00 PM' },
-  { day: 'Sunday', hours: 'Closed' },
-];
+// Derived from the `schedule` content collection rather than hand-written,
+// so this table can't drift out of sync with the real schedule data again
+// (it previously said "Closed" for a day that actually had a scheduled
+// stop). There's no separate "hours" concept in the schema - a day's
+// "hours" are just that day's scheduled start/end time, and any day with
+// no schedule entry is "Closed". If a day ever gets more than one entry,
+// this shows the first one found; the schema doesn't model multiple stops
+// per day, so that's a reasonable choice rather than a new field.
+const WEEKDAY_ORDER = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
+const rawEntries = await getCollection('schedule');
+const entriesByDay = new Map(rawEntries.map((entry) => [entry.data.day, entry.data]));
+
+const hours = WEEKDAY_ORDER.map((day) => {
+  const entry = entriesByDay.get(day);
+  return {
+    day,
+    hours: entry ? `${entry.startTime} – ${entry.endTime}` : 'Closed',
+  };
+});
 ---
 
 <Layout title="Contact | Savor My Flavor">
@@ -24,7 +35,9 @@ const hours = [
 
 		<section class="mb-8">
 			<h2 class="text-2xl font-semibold text-brand-red mb-2">Hours</h2>
-			<!-- Placeholder hours, pending owner confirmation (see comment above). -->
+			<!-- Derived from the schedule content collection (see frontmatter
+			     comment above) - still reflects whatever sample schedule data
+			     is currently checked in, not necessarily the owner's real hours. -->
 			<table class="table">
 				<tbody>
 					{hours.map((row) => (

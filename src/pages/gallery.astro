@@ -11,8 +11,11 @@ import Layout from '../layouts/Layout.astro';
 // URL that public/ files are always served at. Since we know that URL
 // ourselves, we just read the glob's keys (file paths) and build the URL by
 // hand.
+// Matches both lowercase and uppercase extensions - camera/Windows uploads
+// commonly land as e.g. IMG_0001.JPG, which the lowercase-only pattern used
+// to silently drop (Decap committed the file, but it never appeared here).
 const imagePaths = import.meta.glob(
-  '/public/images/gallery/*.{jpg,jpeg,png,webp}',
+  '/public/images/gallery/*.{jpg,jpeg,png,webp,JPG,JPEG,PNG,WEBP}',
 );
 
 const images = Object.keys(imagePaths)

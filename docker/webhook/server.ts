@@ -29,33 +29,92 @@ if (!WEBHOOK_SECRET) {
   process.exit(1);
 }
 
-// Exact command Task 13 documents in the Dockerfile/docker-compose.yml -
-// keep this string identical if either changes.
-const REBUILD_COMMAND = 'docker compose build site && docker compose up -d site';
+// Exact command Task 13/docker-compose.yml's `webhook` service document -
+// keep this string identical if either changes. Pulls origin/main first
+// (--ff-only, so a diverged local checkout fails loudly instead of being
+// force-merged) so that Decap's GitHub commits actually reach this
+// checkout before the rebuild - without the pull, this command would only
+// ever rebuild whatever was already on disk. This is deliberately NOT the
+// same command .vscode/tasks.json's manual "Rebuild site" task runs - that
+// one rebuilds local, possibly-uncommitted developer changes and must
+// never silently pull over them.
+const REBUILD_COMMAND =
+  'git pull --ff-only origin main && docker compose build site && docker compose up -d site';
 
-function readBody(req: IncomingMessage): Promise<string> {
+// GitHub webhook payloads are at most 25 MB. Reject anything larger while
+// still reading it, rather than buffering an unbounded body into memory -
+// this endpoint is reachable over the internet (once behind the reverse
+// proxy) and unauthenticated until the signature on the full body is
+// checked, so an oversized request shouldn't even get that far.
+const MAX_BODY_BYTES = 25 * 1024 * 1024;
+
+class PayloadTooLargeError extends Error {}
+
+// Writes the 413 response itself (rather than just rejecting and letting
+// the caller write it) before destroying the request's socket - once the
+// socket is destroyed, the response can no longer be written.
+function readBody(req: IncomingMessage, res: ServerResponse): Promise<string> {
   return new Promise((resolve, reject) => {
     const chunks: Buffer[] = [];
-    req.on('data', (chunk) => chunks.push(chunk));
+    let total = 0;
+    req.on('data', (chunk: Buffer) => {
+      total += chunk.length;
+      if (total > MAX_BODY_BYTES) {
+        if (!res.headersSent) {
+          res.writeHead(413, { 'Content-Type': 'text/plain' });
+          res.end('payload too large');
+        }
+        req.destroy();
+        reject(new PayloadTooLargeError('payload too large'));
+        return;
+      }
+      chunks.push(chunk);
+    });
     req.on('end', () => resolve(Buffer.concat(chunks).toString('utf8')));
     req.on('error', reject);
   });
 }
 
-function triggerRebuild(): void {
+// Serializes rebuilds so overlapping webhook deliveries (e.g. a CMS
+// content save plus a media upload firing within seconds of each other)
+// never run two concurrent `git pull`/`docker compose up` invocations
+// against the same checkout and container - which can collide on
+// .git/index.lock or on recreating the same container. If a rebuild is
+// requested while one is already running, it's not dropped: a flag is set
+// to run exactly one more rebuild immediately after the current one
+// finishes, rather than starting a second overlapping run.
+let rebuildInProgress = false;
+let rebuildQueued = false;
+
+function runRebuild(): void {
+  rebuildInProgress = true;
   exec(REBUILD_COMMAND, (error, stdout, stderr) => {
     if (error) {
       console.error('Rebuild failed:', error.message);
       if (stderr) console.error(stderr);
-      return;
+    } else {
+      console.log('Rebuild complete.');
+      if (stdout) console.log(stdout);
     }
-    console.log('Rebuild complete.');
-    if (stdout) console.log(stdout);
+
+    rebuildInProgress = false;
+    if (rebuildQueued) {
+      rebuildQueued = false;
+      runRebuild();
+    }
   });
 }
 
+function triggerRebuild(): void {
+  if (rebuildInProgress) {
+    rebuildQueued = true;
+    return;
+  }
+  runRebuild();
+}
+
 async function handleDeploy(req: IncomingMessage, res: ServerResponse): Promise<void> {
-  const body = await readBody(req);
+  const body = await readBody(req, res);
   const signature = req.headers['x-hub-signature-256'];
   const signatureHeader = Array.isArray(signature) ? signature[0] : signature;
 
@@ -92,6 +151,12 @@ async function handleDeploy(req: IncomingMessage, res: ServerResponse): Promise<
 const server = createServer((req, res) => {
   if (req.method === 'POST' && req.url === '/deploy') {
     handleDeploy(req, res).catch((err) => {
+      // readBody already writes the 413 response itself before rejecting
+      // with this - nothing left to do here but avoid logging it as an
+      // unexpected error.
+      if (err instanceof PayloadTooLargeError) {
+        return;
+      }
       console.error('Unexpected error handling /deploy:', err);
       if (!res.headersSent) {
         res.writeHead(500, { 'Content-Type': 'text/plain' });
