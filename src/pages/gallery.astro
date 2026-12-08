@@ -1,0 +1,49 @@
+---
+import Layout from '../layouts/Layout.astro';
+
+// Images live in public/images/gallery/ (not src/assets/) because Task 11's
+// CMS media uploads are hardcoded to land in that public folder. We only use
+// import.meta.glob to discover which filenames exist at build time — we
+// deliberately never invoke the loader functions it returns. Doing so (e.g.
+// with a `?url` query) would route the public file back through Vite's
+// asset pipeline, which fingerprints/duplicates it into _astro/ or even
+// inlines small images as base64, instead of using the plain, predictable
+// URL that public/ files are always served at. Since we know that URL
+// ourselves, we just read the glob's keys (file paths) and build the URL by
+// hand.
+const imagePaths = import.meta.glob(
+  '/public/images/gallery/*.{jpg,jpeg,png,webp}',
+);
+
+const images = Object.keys(imagePaths)
+  .map((path) => {
+    const name = path.split('/').pop() ?? path;
+    return { name, url: `/images/gallery/${name}` };
+  })
+  .sort((a, b) => a.name.localeCompare(b.name));
+---
+
+<Layout title="Gallery | Savor My Flavor">
+	<div class="max-w-5xl mx-auto px-4 py-12">
+		<h1 class="text-4xl font-bold text-brand-red mb-8">Photo Gallery</h1>
+
+		{images.length === 0 && (
+			<p class="text-brand-grey-dark">
+				Photos are coming soon. Check back for a look at the truck, the food, and our events.
+			</p>
+		)}
+
+		<div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4">
+			{images.map((image) => (
+				<a href={image.url} target="_blank" rel="noopener noreferrer" class="block aspect-square overflow-hidden rounded-box">
+					<img
+						src={image.url}
+						alt=""
+						loading="lazy"
+						class="w-full h-full object-cover hover:scale-105 transition-transform"
+					/>
+				</a>
+			))}
+		</div>
+	</div>
+</Layout>
