@@ -1,0 +1,33 @@
+# Savor My Flavor - production image for the Astro static site.
+#
+# Multi-stage build: compile the Astro project to static HTML/CSS/JS in a
+# Node build stage, then serve the result with nginx. No Node runtime (and
+# none of its dependencies) ships in the final image.
+#
+# Rebuild/restart (also used by the Task 14 webhook and the Task 15 VS Code
+# task - keep this exact):
+#   docker compose build site && docker compose up -d site
+
+# ---- Stage 1: build ----
+# node:20-alpine (as the task brief specified) is EOL and affected by
+# CVE-2026-111497 (Brotli decoder OOB write/RCE); package.json also requires
+# Node >=22.23.4. Using a patched 22.x release instead - still Alpine-based,
+# same build steps.
+FROM node:22.23.4-alpine AS builder
+
+WORKDIR /app
+
+# Install dependencies first so this layer is cached unless package*.json
+# change.
+COPY package.json package-lock.json ./
+RUN npm ci
+
+COPY . .
+RUN npm run build
+
+# ---- Stage 2: serve ----
+FROM nginx:alpine
+
+COPY --from=builder /app/dist /usr/share/nginx/html
+
+EXPOSE 80

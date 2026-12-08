@@ -24,6 +24,26 @@
 #   docker compose logs decap-oauth
 
 services:
+  # Savor My Flavor - the production Astro site, built to static files and
+  # served by nginx (see Dockerfile). Rebuild/restart after content or code
+  # changes (Task 14's webhook and Task 15's VS Code task both run this
+  # exact command):
+  #   docker compose build site && docker compose up -d site
+  site:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: smf-site
+    restart: unless-stopped
+    ports:
+      # Host:container. 8020 follows the decap-oauth service's "803x on the
+      # test subdomain" pattern below, in its own block. Put the existing
+      # reverse proxy in front of this for the public test subdomain
+      # (${ORIGIN}); exposed directly here for local verification.
+      - "8020:80"
+    networks:
+      - smf
+
   decap-oauth:
     image: ghcr.io/njfamirm/decap-cms-github-backend:1
     container_name: smf-decap-oauth
