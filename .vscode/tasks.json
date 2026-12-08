@@ -1,0 +1,11 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "Rebuild site",
+      "type": "shell",
+      "command": "docker compose build site && docker compose up -d site",
+      "problemMatcher": []
+    }
+  ]
+}
