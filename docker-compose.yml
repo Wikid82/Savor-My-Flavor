@@ -23,6 +23,15 @@
 #   docker compose up -d decap-oauth
 #   docker compose logs decap-oauth
 
+# Pinned explicitly (rather than left to default to the checkout
+# directory's basename) because the webhook service (Task 14) re-runs
+# `docker compose build site && docker compose up -d site` from inside its
+# own container, where the bind-mounted project directory has a different
+# basename than the host checkout. Without a fixed name here, that command
+# would build/tag and start a second, differently-named "site" stack
+# instead of rebuilding the one actually running.
+name: smf
+
 services:
   # Savor My Flavor - the production Astro site, built to static files and
   # served by nginx (see Dockerfile). Rebuild/restart after content or code
@@ -41,6 +50,47 @@ services:
       # reverse proxy in front of this for the public test subdomain
       # (${ORIGIN}); exposed directly here for local verification.
       - "8020:80"
+    networks:
+      - smf
+
+  # Webhook-triggered rebuild service (Task 14). GitHub's repo webhook
+  # (Settings > Webhooks) POSTs here on every push; after verifying the
+  # request's HMAC-SHA256 signature and that it's a push to main, this
+  # service runs the exact command above to rebuild/restart `site`.
+  #
+  # Needs the host's Docker socket to issue that command, and the compose
+  # project directory so `docker compose` here knows what "site" is - this
+  # is the only host access this container gets; the server only ever runs
+  # the one fixed rebuild command (see docker/webhook/server.ts), never
+  # data taken from the request.
+  #
+  # The project directory is bind-mounted at the SAME absolute path (${PWD}
+  # at `docker compose up` time - run compose from the repo root, as
+  # documented everywhere else in this repo) rather than some other
+  # in-container path. `docker compose`, talking to the host daemon over
+  # the socket, identifies "its own" containers partly by the working
+  # directory recorded on them; mounting at a different path here would
+  # make it treat the already-running `site` container as a stranger and
+  # fail to recreate it (observed: a container-name conflict on `up`).
+  webhook:
+    build:
+      context: ./docker/webhook
+      dockerfile: Dockerfile
+    container_name: smf-webhook
+    restart: unless-stopped
+    environment:
+      # Required. Must match the "Secret" configured on the GitHub repo's
+      # webhook (Settings > Webhooks > Add webhook). See .env.example.
+      WEBHOOK_SECRET: ${WEBHOOK_SECRET}
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+      - ${PWD}:${PWD}:ro
+    working_dir: ${PWD}
+    # Not published to the host by default: GitHub's webhook needs to reach
+    # this over the internet, so put it behind the reverse proxy on
+    # ${ORIGIN} rather than exposing it directly. Uncomment for local testing:
+    # ports:
+    #   - "8040:8040"
     networks:
       - smf
 

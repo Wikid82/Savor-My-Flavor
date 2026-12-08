@@ -13,7 +13,7 @@
 # CVE-2026-111497 (Brotli decoder OOB write/RCE); package.json also requires
 # Node >=22.23.4. Using a patched 22.x release instead - still Alpine-based,
 # same build steps.
-FROM node:22.23.4-alpine AS builder
+FROM node:26.14.0-alpine@sha256:454d0b047f8c94058fee4e5c4c05c6ff84eb61989321c334cbb6f343f295a9eb  AS builder
 
 WORKDIR /app
 
@@ -26,7 +26,7 @@ COPY . .
 RUN npm run build
 
 # ---- Stage 2: serve ----
-FROM nginx:alpine
+FROM nginx:alpine3.24@sha256:7fc0fb4af7bf006aeb31aea88069976060f8f0a0a86b667126742cc17f4e31ae
 
 COPY --from=builder /app/dist /usr/share/nginx/html
 
