@@ -1,0 +1,85 @@
+---
+import Layout from '../layouts/Layout.astro';
+import { getCollection } from 'astro:content';
+import { getTodaysEntry } from '../lib/today-location';
+
+const rawEntries = await getCollection('schedule');
+const entries = rawEntries.map((entry) => entry.data);
+
+const todaysEntry = getTodaysEntry(entries);
+
+const WEEKDAY_ORDER = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
+const sortedEntries = [...entries].sort(
+  (a, b) => WEEKDAY_ORDER.indexOf(a.day) - WEEKDAY_ORDER.indexOf(b.day)
+);
+
+const mapSrc = todaysEntry
+  ? `https://maps.google.com/maps?q=${encodeURIComponent(todaysEntry.address)}&output=embed`
+  : null;
+---
+
+<Layout title="Schedule | Savor My Flavor">
+	<div class="max-w-4xl mx-auto px-4 py-12">
+		<h1 class="text-4xl font-bold text-brand-red mb-8">Schedule &amp; Current Location</h1>
+
+		<section class="mb-10">
+			<h2 class="text-2xl font-bold text-brand-red mb-4">Today</h2>
+			{todaysEntry ? (
+				<div class="card bg-white shadow-sm border border-brand-grey-light">
+					<div class="card-body">
+						<h3 class="card-title text-brand-grey-dark">{todaysEntry.locationName}</h3>
+						<p class="text-brand-grey-dark">{todaysEntry.address}</p>
+						<p class="text-brand-grey-dark">
+							{todaysEntry.startTime} &ndash; {todaysEntry.endTime}
+						</p>
+						{mapSrc && (
+							<div class="mt-4 aspect-video w-full overflow-hidden rounded-box border border-brand-grey-light">
+								<iframe
+									src={mapSrc}
+									class="w-full h-full"
+									loading="lazy"
+									referrerpolicy="no-referrer-when-downgrade"
+									title={`Map to ${todaysEntry.locationName}`}
+								></iframe>
+							</div>
+						)}
+					</div>
+				</div>
+			) : (
+				<p class="text-brand-grey-dark">
+					No stop scheduled today &mdash; check our Facebook page.
+				</p>
+			)}
+		</section>
+
+		<section>
+			<h2 class="text-2xl font-bold text-brand-red mb-4">Weekly Schedule</h2>
+			{sortedEntries.length === 0 ? (
+				<p class="text-brand-grey-dark">The schedule is being updated. Check back soon.</p>
+			) : (
+				<div class="overflow-x-auto">
+					<table class="table bg-white">
+						<thead>
+							<tr class="text-brand-grey-dark">
+								<th>Day</th>
+								<th>Time</th>
+								<th>Location</th>
+								<th>Address</th>
+							</tr>
+						</thead>
+						<tbody>
+							{sortedEntries.map((entry) => (
+								<tr class="text-brand-grey-dark">
+									<td>{entry.day}</td>
+									<td>{entry.startTime} &ndash; {entry.endTime}</td>
+									<td>{entry.locationName}</td>
+									<td>{entry.address}</td>
+								</tr>
+							))}
+						</tbody>
+					</table>
+				</div>
+			)}
+		</section>
+	</div>
+</Layout>
