@@ -4,7 +4,7 @@
     {
       "label": "Rebuild site",
       "type": "shell",
-      "command": "docker compose build site && docker compose up -d site",
+      "command": "docker compose up -d --build",
       "problemMatcher": []
     }
   ]
