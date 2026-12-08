@@ -1,0 +1,55 @@
+---
+import Layout from '../layouts/Layout.astro';
+---
+
+<Layout title="Catering & Events | Savor My Flavor">
+	<div class="max-w-2xl mx-auto px-4 py-12">
+		<!--
+			VISUAL-ONLY, INTENTIONALLY UNWIRED.
+			This inquiry form is deliberately not connected to any backend. It has no
+			action, method, fetch call, or submit handler, so submitting it does nothing.
+			The business owner does not have a real email address set up to receive
+			submissions yet. Wiring this form to a real endpoint is a separate, future
+			piece of work. Do not treat the lack of a submit target as a bug.
+		-->
+		<h1 class="text-4xl font-bold text-brand-red mb-4">Catering &amp; Events</h1>
+		<p class="text-brand-grey-dark mb-8">
+			Planning an event? Tell us a little about it and we will get back to you.
+		</p>
+
+		<form class="card bg-white shadow-sm border border-brand-grey-light">
+			<div class="card-body gap-4">
+				<label class="flex flex-col gap-1">
+					<span class="font-semibold text-brand-grey-dark">Name</span>
+					<input type="text" name="name" class="input input-bordered w-full text-brand-grey-dark" autocomplete="name" />
+				</label>
+
+				<label class="flex flex-col gap-1">
+					<span class="font-semibold text-brand-grey-dark">Email</span>
+					<input type="email" name="email" class="input input-bordered w-full text-brand-grey-dark" autocomplete="email" />
+				</label>
+
+				<label class="flex flex-col gap-1">
+					<span class="font-semibold text-brand-grey-dark">Event date</span>
+					<input type="date" name="event-date" class="input input-bordered w-full text-brand-grey-dark" />
+				</label>
+
+				<label class="flex flex-col gap-1">
+					<span class="font-semibold text-brand-grey-dark">Event size (approximate number of guests)</span>
+					<input type="number" name="event-size" min="1" class="input input-bordered w-full text-brand-grey-dark" />
+				</label>
+
+				<label class="flex flex-col gap-1">
+					<span class="font-semibold text-brand-grey-dark">Message</span>
+					<textarea name="message" rows="5" class="textarea textarea-bordered w-full text-brand-grey-dark"></textarea>
+				</label>
+
+				<div class="card-actions justify-end">
+					<button type="button" class="btn bg-brand-red text-white border-brand-red hover:bg-brand-red/90">
+						Send inquiry
+					</button>
+				</div>
+			</div>
+		</form>
+	</div>
+</Layout>
