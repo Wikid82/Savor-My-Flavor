@@ -1,0 +1,61 @@
+---
+import Layout from '../layouts/Layout.astro';
+import { facebookUrl } from '../lib/site-info';
+
+const hours = [
+  { day: 'Monday', hours: 'Closed' },
+  { day: 'Tuesday', hours: '11:00 AM – 2:00 PM' },
+  { day: 'Wednesday', hours: '11:00 AM – 2:00 PM' },
+  { day: 'Thursday', hours: '11:00 AM – 7:00 PM' },
+  { day: 'Friday', hours: '11:00 AM – 8:00 PM' },
+  { day: 'Saturday', hours: '12:00 PM – 8:00 PM' },
+  { day: 'Sunday', hours: 'Closed' },
+];
+---
+
+<Layout title="Contact | Savor My Flavor">
+	<div class="max-w-2xl mx-auto px-4 py-12">
+		<!--
+			Placeholder content only. Jeremy: confirm real hours, contact method,
+			and Facebook URL with the owner before this ships. None of the values
+			below (hours, email, phone, Facebook link) are real.
+		-->
+		<h1 class="text-4xl font-bold text-brand-red mb-4">Contact &amp; Hours</h1>
+
+		<section class="mb-8">
+			<h2 class="text-2xl font-semibold text-brand-red mb-2">Hours</h2>
+			<!-- Placeholder hours, pending owner confirmation (see comment above). -->
+			<table class="table">
+				<tbody>
+					{hours.map((row) => (
+						<tr>
+							<td class="text-brand-grey-dark font-semibold">{row.day}</td>
+							<td class="text-brand-grey-dark">{row.hours}</td>
+						</tr>
+					))}
+				</tbody>
+			</table>
+		</section>
+
+		<section class="mb-8">
+			<h2 class="text-2xl font-semibold text-brand-red mb-2">Contact</h2>
+			<!-- Placeholder contact details, pending owner confirmation (see comment above). -->
+			<p class="text-brand-grey-dark">
+				Email: <a href="mailto:hello@example.com" class="link text-brand-red">hello@example.com</a>
+			</p>
+			<p class="text-brand-grey-dark">
+				Phone: <a href="tel:+15555550123" class="link text-brand-red">(555) 555-0123</a>
+			</p>
+		</section>
+
+		<section>
+			<h2 class="text-2xl font-semibold text-brand-red mb-2">Find Us Online</h2>
+			<!-- Placeholder Facebook URL, shared with the footer via src/lib/site-info.ts. -->
+			<p class="text-brand-grey-dark">
+				<a href={facebookUrl} target="_blank" rel="noopener noreferrer" class="link text-brand-red">
+					Find us on Facebook
+				</a>
+			</p>
+		</section>
+	</div>
+</Layout>
