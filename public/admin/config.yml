@@ -2,7 +2,12 @@ backend:
   name: github
   repo: <owner>/<repo>   # TODO: fill in before deploy
   branch: main
-  base_url: <oauth-proxy-url>   # TODO: fill in after Task 12 deploys the OAuth proxy
+  # Task 12 deploys the decap-oauth service (docker-compose.yml) behind a
+  # reverse proxy at a path/subdomain on the public site's origin. The
+  # reverse-proxy routing itself isn't decided by Task 12, so this stays a
+  # placeholder until that's wired up - update it to the real reachable URL
+  # (e.g. https://testsite.<homelabdomain>.com/oauth) once deployed.
+  base_url: https://testsite.<homelabdomain>.com/oauth   # TODO: fill in real reverse-proxy URL for decap-oauth once deployed
 
 media_folder: public/images/gallery
 public_folder: /images/gallery

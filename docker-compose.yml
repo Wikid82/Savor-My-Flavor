@@ -1,0 +1,52 @@
+# Savor My Flavor - Decap CMS GitHub OAuth proxy
+#
+# Decap CMS's "backend: { name: github }" login flow needs a small server-side
+# OAuth proxy to exchange the GitHub OAuth code for an access token (GitHub
+# OAuth Apps can't do this purely client-side). This compose file runs that
+# proxy as a self-hosted container.
+#
+# Image: njfamirm/decap-cms-github-backend
+#   https://github.com/njfamirm/decap-cms-github-backend
+#   Actively maintained as of this writing: v1.2.5 released 2026-08-01,
+#   latest commit 2026-07-22, published image at ghcr.io/njfamirm/decap-cms-github-backend.
+#   Implements the standard Decap/Netlify CMS GitHub OAuth proxy protocol
+#   (GET /auth?provider=github -> redirect to GitHub -> GET /callback -> postMessage
+#   the access token back to the Decap CMS admin window).
+#
+# Prerequisite (manual, NOT automated here): Jeremy must register a GitHub
+# OAuth App for this repo (Settings > Developer settings > OAuth Apps) and set
+# its "Authorization callback URL" to https://<this-service's-public-URL>/callback.
+# The resulting Client ID/Secret go in .env (see .env.example) - never commit them.
+#
+# Usage:
+#   cp .env.example .env   # then fill in the real values
+#   docker compose up -d decap-oauth
+#   docker compose logs decap-oauth
+
+services:
+  decap-oauth:
+    image: ghcr.io/njfamirm/decap-cms-github-backend:1
+    container_name: smf-decap-oauth
+    restart: unless-stopped
+    environment:
+      # Required. The service fails fast with a clear error at startup if
+      # these are missing or left as placeholders - see config.ts in the
+      # upstream repo, which throws before the server starts listening.
+      OAUTH_GITHUB_CLIENT_ID: ${OAUTH_CLIENT_ID}
+      OAUTH_GITHUB_CLIENT_SECRET: ${OAUTH_CLIENT_SECRET}
+      # Optional. Defaults to "repo" (read/write access to the single repo)
+      # if unset.
+      OAUTH_GITHUB_SCOPE: ${OAUTH_SCOPE:-repo}
+      HOST: 0.0.0.0
+      PORT: 8000
+    # Not published to the host by default: this service is meant to sit
+    # behind a reverse proxy at a stable path/subdomain on ${ORIGIN} (the
+    # public site's origin). Uncomment to reach it directly for local testing:
+    # ports:
+    #   - "8030:8000"
+    networks:
+      - smf
+
+networks:
+  smf:
+    name: smf
