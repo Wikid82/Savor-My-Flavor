@@ -1,0 +1,33 @@
+backend:
+  name: github
+  repo: <owner>/<repo>   # TODO: fill in before deploy
+  branch: main
+  base_url: <oauth-proxy-url>   # TODO: fill in after Task 12 deploys the OAuth proxy
+
+media_folder: public/images/gallery
+public_folder: /images/gallery
+
+collections:
+  - name: menu
+    label: Menu Items
+    folder: src/content/menu
+    create: true
+    extension: json
+    format: json
+    fields:
+      - { label: Name, name: name, widget: string }
+      - { label: Description, name: description, widget: text, required: false }
+      - { label: Price, name: price, widget: number, value_type: float }
+      - { label: Category, name: category, widget: string }
+  - name: schedule
+    label: Weekly Schedule
+    folder: src/content/schedule
+    create: true
+    extension: json
+    format: json
+    fields:
+      - { label: Day, name: day, widget: select, options: [Monday, Tuesday, Wednesday, Thursday, Friday, Saturday, Sunday] }
+      - { label: Start Time, name: startTime, widget: string }
+      - { label: End Time, name: endTime, widget: string }
+      - { label: Location Name, name: locationName, widget: string }
+      - { label: Address, name: address, widget: string }
