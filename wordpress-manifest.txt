@@ -1,5 +1,0 @@
-# Installed themes/plugins (name  version). Reinstall from wordpress.org.
-themes/savor-my-flavor  0.1.0 (custom, tracked in git)
-themes/twentytwentyfive  1.5
-plugins/akismet  5.7.2
-plugins/tlp-food-menu  6.0.5
