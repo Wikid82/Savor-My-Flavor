@@ -123,8 +123,8 @@ services:
     # Not published to the host by default: GitHub's webhook needs to reach
     # this over the internet, so put it behind the reverse proxy on
     # ${ORIGIN} rather than exposing it directly. Uncomment for local testing:
-    # ports:
-    #   - "8040:8040"
+    ports:
+       - "8040:8040"
     networks:
       - smf
 
