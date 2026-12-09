@@ -1,8 +1,10 @@
 ---
 import Layout from '../layouts/Layout.astro';
 import { getCollection } from 'astro:content';
+import categorySettings from '../content/menu-categories.json';
 
 const items = await getCollection('menu');
+const categoryOrder = categorySettings.order;
 
 const currencyFormatter = new Intl.NumberFormat('en-US', {
   style: 'currency',
@@ -16,7 +18,17 @@ for (const item of items) {
   group.push(item);
   groups.set(category, group);
 }
-const sortedCategories = [...groups.keys()].sort((a, b) => a.localeCompare(b));
+// Categories listed in menu-categories.json (editable in the CMS as "Menu
+// Settings") sort first, in that order; anything not listed there (e.g. a
+// brand-new category) falls after, alphabetically.
+const sortedCategories = [...groups.keys()].sort((a, b) => {
+  const indexA = categoryOrder.indexOf(a);
+  const indexB = categoryOrder.indexOf(b);
+  if (indexA === -1 && indexB === -1) return a.localeCompare(b);
+  if (indexA === -1) return 1;
+  if (indexB === -1) return -1;
+  return indexA - indexB;
+});
 ---
 
 <Layout title="Menu | Savor My Flavor">
@@ -33,6 +45,16 @@ const sortedCategories = [...groups.keys()].sort((a, b) => a.localeCompare(b));
 				<div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
 					{groups.get(category)!.map((item) => (
 						<div class="card bg-white shadow-sm border border-brand-grey-light">
+							{item.data.image && (
+								<figure class="aspect-video overflow-hidden">
+									<img
+										src={item.data.image}
+										alt={item.data.name}
+										loading="lazy"
+										class="w-full h-full object-cover"
+									/>
+								</figure>
+							)}
 							<div class="card-body">
 								<div class="flex items-start justify-between gap-4">
 									<h3 class="card-title text-brand-grey-dark">{item.data.name}</h3>

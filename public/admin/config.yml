@@ -11,6 +11,21 @@ media_folder: public/images/gallery
 public_folder: /images/gallery
 
 collections:
+  - name: menu_settings
+    label: Menu Settings
+    files:
+      - name: category_order
+        label: Category Order
+        file: src/content/menu-categories.json
+        fields:
+          - label: Category Order
+            name: order
+            widget: list
+            hint: >-
+              Drag to reorder - categories nearer the top show first on the
+              Menu page (e.g. move "Staples" above "Lent"). Names must match
+              a menu item's Category field exactly. A category not listed
+              here just shows after these, alphabetically.
   - name: menu
     label: Menu Items
     folder: src/content/menu
@@ -35,6 +50,16 @@ collections:
       - { label: Description, name: description, widget: text, required: false }
       - { label: Price, name: price, widget: number, value_type: float, min: 0, step: 0.01 }
       - { label: Category, name: category, widget: string }
+      # Pinned to its own public/images/menu/ folder (field-level override,
+      # "/" anchors it to the repo root) so menu photos stay separate from
+      # the Gallery page's images, regardless of which category subfolder
+      # this entry itself lives in.
+      - label: Image
+        name: image
+        widget: image
+        required: false
+        media_folder: "/public/images/menu"
+        public_folder: "/images/menu"
       # The special "meta: true" path field shown when creating a new entry -
       # type a subfolder + filename (e.g. "entrees/falafel-wrap") to file it
       # under a category; leave blank to drop it straight in src/content/menu/.

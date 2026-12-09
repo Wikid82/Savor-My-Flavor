@@ -5,6 +5,7 @@ export const menuItemSchema = z.object({
   description: z.string().optional(),
   price: z.number().nonnegative(),
   category: z.string().min(1),
+  image: z.string().optional(),
 });
 
 export const scheduleEntrySchema = z.object({
