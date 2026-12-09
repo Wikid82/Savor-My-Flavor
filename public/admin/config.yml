@@ -39,12 +39,28 @@ collections:
     # still worked, since it already has a filename). "name" is the closest
     # thing this collection has to a title.
     identifier_field: name
-    # Lets entries live in category subfolders (e.g. src/content/menu/entrees/,
+    # Lets entries live in category subfolders (e.g. src/content/menu/staples/,
     # src/content/menu/lent/) for easier browsing/editing directly in the repo.
     # Decap still finds and edits every entry no matter which subfolder (or no
     # subfolder) it's in - this only changes where NEW entries get filed.
+    # subfolders: false because our entries are plain files directly inside a
+    # category folder (e.g. staples/gyro-plate.json), not one-folder-per-entry
+    # with an _index file - that layout is what subfolders: true (the Decap
+    # default) expects, and mixing the two is what caused the sidebar tree to
+    # mislabel/misplace entries.
     nested:
       depth: 100
+      subfolders: false
+    # meta.path (not a field-level "meta: true" flag - that's for flat,
+    # non-nested collections only) is the documented way to show a "Path"
+    # input for nested collections. required: false lets an entry be saved
+    # with no path, landing straight in src/content/menu/ via identifier_field.
+    meta:
+      path:
+        widget: string
+        label: Path
+        required: false
+        hint: "Optional - e.g. staples/falafel-wrap to sort into a category subfolder."
     fields:
       - { label: Name, name: name, widget: string }
       - { label: Description, name: description, widget: text, required: false }
@@ -60,10 +76,6 @@ collections:
         required: false
         media_folder: "/public/images/menu"
         public_folder: "/images/menu"
-      # The special "meta: true" path field shown when creating a new entry -
-      # type a subfolder + filename (e.g. "entrees/falafel-wrap") to file it
-      # under a category; leave blank to drop it straight in src/content/menu/.
-      - { label: Path, name: path, widget: string, meta: true, required: false, hint: "Optional - e.g. entrees/falafel-wrap to sort into a category subfolder." }
   - name: schedule
     label: Weekly Schedule
     folder: src/content/schedule
