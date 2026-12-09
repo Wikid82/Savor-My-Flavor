@@ -123,7 +123,23 @@ services:
       # webhook (Settings > Webhooks > Add webhook). See .env.example.
       WEBHOOK_SECRET: ${WEBHOOK_SECRET}
     volumes:
-      - /var/run/docker.sock:/var/run/docker.sock
+      # This VPS runs Docker in rootless mode (dockerd-rootless, under the
+      # `jeremy` user) ALONGSIDE the standard systemd `docker.service`
+      # (root, the normal /var/run/docker.sock location) - two completely
+      # separate daemons with separate containers/images/networks. The
+      # actual `smf` stack (including this very container) runs under the
+      # rootless one. Mounting the standard /var/run/docker.sock here would
+      # hand this container a socket to the OTHER, essentially empty
+      # rootful daemon: `docker compose` would then build and try to start
+      # a second, phantom `site` container under that daemon, which can
+      # never bind host port 8020 (it's already held by the real container
+      # over on the rootless side) - confirmed: this caused every webhook
+      # rebuild to fail with "address already in use" indefinitely, no
+      # matter how many retries, since it's a permanent cross-daemon
+      # conflict, not a timing race. Mounting the rootless socket's real
+      # path instead ensures `docker compose` here controls the actual
+      # running stack.
+      - /run/user/1001/docker.sock:/var/run/docker.sock
       - ${PWD}:${PWD}
     working_dir: ${PWD}
     # Not published to the host by default: GitHub's webhook needs to reach

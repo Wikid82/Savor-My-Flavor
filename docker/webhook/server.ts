@@ -38,28 +38,20 @@ if (!WEBHOOK_SECRET) {
 // same command .vscode/tasks.json's manual "Rebuild site" task runs - that
 // one rebuilds local, possibly-uncommitted developer changes and must
 // never silently pull over them.
-// This host runs rootless Docker, where published ports are proxied through
-// a separate userspace process (rootlesskit) rather than the kernel. Even
-// after `docker compose stop site && docker compose rm -f site` fully
-// completes (confirmed in logs - "Removed" logged before the next step
-// runs), rootlesskit can take a while longer to actually close its listener
-// on 8020: `up -d site` right after a clean removal has been observed to
-// fail on "address already in use" anywhere from under a second up past 10
-// seconds later, with nothing else on the host holding that port - the lag
-// is variable, not a fixed short delay. A first version of this retry loop
-// used 5 attempts / 2s apart (10s total) and still wasn't always enough.
-// 20 attempts / 3s apart (60s total) gives a much wider margin; if it's
-// still not enough, the real fix is to stop publishing a host port for
-// `site` at all and have the reverse proxy reach it over the `smf` Docker
-// network by container name instead (no host port = no rootlesskit lag to
-// race), the same way the webhook/decap-oauth setup could.
-const REBUILD_COMMAND = [
-  'git pull --ff-only origin main',
-  'docker compose build site',
-  'docker compose stop site',
-  'docker compose rm -f site',
-  'n=0; until docker compose up -d site; do n=$((n+1)); if [ "$n" -ge 20 ]; then exit 1; fi; echo "up -d site failed (attempt $n/20) - likely still waiting on rootlesskit to release port 8020, retrying in 3s..." >&2; sleep 3; done',
-].join(' && ');
+// Explicit stop+rm before up (rather than one implicit `up -d site`
+// recreate) - this was originally added chasing a suspected rootlesskit
+// port-release race, but the REAL cause of every rebuild failure turned
+// out to be that this container was mounting the wrong Docker socket (see
+// docker-compose.yml's webhook volumes comment): it was controlling a
+// second, separate rootful daemon whose own `site` container could never
+// bind port 8020, since the real one (on the rootless daemon this host
+// actually runs the `smf` stack under) already held it - a permanent
+// cross-daemon conflict, not a timing issue, so no amount of retrying
+// could have fixed it. Once pointed at the correct socket, a single
+// stop+rm+up has been reliable; keeping the explicit ordering anyway
+// since it's clearer than relying on implicit recreate behavior.
+const REBUILD_COMMAND =
+  'git pull --ff-only origin main && docker compose build site && docker compose stop site && docker compose rm -f site && docker compose up -d site';
 
 // GitHub webhook payloads are at most 25 MB. Reject anything larger while
 // still reading it, rather than buffering an unbounded body into memory -
