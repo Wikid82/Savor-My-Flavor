@@ -38,8 +38,18 @@ if (!WEBHOOK_SECRET) {
 // same command .vscode/tasks.json's manual "Rebuild site" task runs - that
 // one rebuilds local, possibly-uncommitted developer changes and must
 // never silently pull over them.
+// This host runs rootless Docker, where published ports are proxied through
+// a separate userspace process (rootlesskit) rather than the kernel. Letting
+// `docker compose up -d site` do its normal implicit stop+remove+create+start
+// in one step raced that process's port-forward teardown: the new container
+// tried to bind 8020 before the old one's listener had actually been
+// released, so the start failed and the recreate silently rolled back,
+// leaving the stale container running (confirmed via repeated "address
+// already in use" failures in this service's own logs even though nothing
+// else on the host held that port). Explicit stop+rm before up forces that
+// teardown to finish first, removing the race.
 const REBUILD_COMMAND =
-  'git pull --ff-only origin main && docker compose build site && docker compose up -d site';
+  'git pull --ff-only origin main && docker compose build site && docker compose stop site && docker compose rm -f site && docker compose up -d site';
 
 // GitHub webhook payloads are at most 25 MB. Reject anything larger while
 // still reading it, rather than buffering an unbounded body into memory -

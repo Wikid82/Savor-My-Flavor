@@ -45,15 +45,17 @@ Compose project name is pinned to `smf` (not the checkout directory's basename �
 - **`decap-oauth`** — image `alukovenko/decapcms-oauth2`, makes Decap's GitHub-login OAuth flow work (GitHub OAuth Apps can't do the token exchange purely client-side). Container name `smf-decap-oauth`. Needs `OAUTH_CLIENT_ID`/`OAUTH_CLIENT_SECRET` in `.env`; `TRUSTED_ORIGIN` reuses the existing `ORIGIN` value. (Previously ran `ghcr.io/njfamirm/decap-cms-github-backend`, replaced after its `/auth` route was found to hang indefinitely — a dead end in its now-archived HTTP framework dependency, not a config issue.)
 - **`webhook`** (`docker/webhook/`) — GitHub's repo webhook (Settings > Webhooks) POSTs here on every push to `main`. The service verifies the request's HMAC-SHA256 signature (`verify-signature.ts`, constant-time comparison) against `WEBHOOK_SECRET`, then runs the rebuild command below. This is what makes an owner's CMS edit go live with no human in the loop. Has host Docker-socket access and the compose project directory bind-mounted read-only at the *same absolute path* it's checked out at (compose identifies "its own" containers partly by recorded working directory) — but only ever runs the one fixed command below, never anything derived from the request body.
 
-**Rebuild command** (used identically by the webhook and the manual VS Code task):
+**Webhook's rebuild command** (`docker/webhook/server.ts`'s `REBUILD_COMMAND`):
 
 ```bash
-docker compose build site && docker compose up -d site
+git pull --ff-only origin main && docker compose build site && docker compose stop site && docker compose rm -f site && docker compose up -d site
 ```
+
+The explicit `stop`+`rm` before `up` (instead of one implicit `up -d site` recreate) works around a rootless-Docker port-release race on this VPS — see the comment above `REBUILD_COMMAND` for the full explanation. The manual VS Code task below does NOT need this: it isn't triggered back-to-back by rapid pushes the way the webhook is, and hasn't shown the race in practice.
 
 ## Deploy workflow
 
-- **Code changes** (anything other than CMS-managed content): rebuild manually via the `.vscode/tasks.json` "Rebuild site" task, which runs the command above.
+- **Code changes** (anything other than CMS-managed content): rebuild manually via the `.vscode/tasks.json` "Rebuild site" task (`docker compose up -d --build`, all services — not the webhook's command above).
 - **Content changes** (menu/schedule/photos, via the Decap CMS): the CMS commits straight to `main`, GitHub's webhook fires, and the `webhook` service rebuilds automatically. No manual step.
 
 ## Rules
@@ -88,7 +90,7 @@ npm test          # vitest run
 Rebuild/restart the deployed site (same command the webhook uses):
 
 ```bash
-docker compose build site && docker compose up -d site
+docker compose build site && docker compose stop site && docker compose rm -f site && docker compose up -d site
 ```
 
 ## Git backup
