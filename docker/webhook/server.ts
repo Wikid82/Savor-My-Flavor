@@ -39,17 +39,23 @@ if (!WEBHOOK_SECRET) {
 // one rebuilds local, possibly-uncommitted developer changes and must
 // never silently pull over them.
 // This host runs rootless Docker, where published ports are proxied through
-// a separate userspace process (rootlesskit) rather than the kernel. Letting
-// `docker compose up -d site` do its normal implicit stop+remove+create+start
-// in one step raced that process's port-forward teardown: the new container
-// tried to bind 8020 before the old one's listener had actually been
-// released, so the start failed and the recreate silently rolled back,
-// leaving the stale container running (confirmed via repeated "address
-// already in use" failures in this service's own logs even though nothing
-// else on the host held that port). Explicit stop+rm before up forces that
-// teardown to finish first, removing the race.
-const REBUILD_COMMAND =
-  'git pull --ff-only origin main && docker compose build site && docker compose stop site && docker compose rm -f site && docker compose up -d site';
+// a separate userspace process (rootlesskit) rather than the kernel. Even
+// after `docker compose stop site && docker compose rm -f site` fully
+// completes (confirmed in logs - "Removed" logged before the next step
+// runs), rootlesskit can take a moment longer to actually close its
+// listener on 8020: the very next `docker compose up -d site` still hit
+// "address already in use" immediately after a clean removal, with nothing
+// else on the host holding that port. So this isn't an ordering bug fixable
+// by sequencing alone - it's rootlesskit's own forwarder lagging behind the
+// container's removal. The retry loop below gives it a couple of seconds to
+// catch up, retrying `up -d site` instead of failing on the first attempt.
+const REBUILD_COMMAND = [
+  'git pull --ff-only origin main',
+  'docker compose build site',
+  'docker compose stop site',
+  'docker compose rm -f site',
+  'n=0; until docker compose up -d site; do n=$((n+1)); if [ "$n" -ge 5 ]; then exit 1; fi; echo "up -d site failed (attempt $n/5) - likely still waiting on rootlesskit to release port 8020, retrying in 2s..." >&2; sleep 2; done',
+].join(' && ');
 
 // GitHub webhook payloads are at most 25 MB. Reject anything larger while
 // still reading it, rather than buffering an unbounded body into memory -

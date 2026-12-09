@@ -61,12 +61,10 @@ services:
   # Webhook-triggered rebuild service (Task 14). GitHub's repo webhook
   # (Settings > Webhooks) POSTs here on every push; after verifying the
   # request's HMAC-SHA256 signature and that it's a push to main, this
-  # service pulls the latest main and rebuilds/restarts `site`:
-  #   git pull --ff-only origin main && docker compose build site && docker compose stop site && docker compose rm -f site && docker compose up -d site
-  #
-  # The explicit stop+rm before up (rather than letting `up -d site` recreate
-  # implicitly) works around a rootless-Docker port-release race - see
-  # server.ts's REBUILD_COMMAND comment for the full explanation.
+  # service pulls the latest main and rebuilds/restarts `site` (see
+  # server.ts's REBUILD_COMMAND for the exact command and why it retries
+  # `up -d site` - this host's rootless Docker can lag releasing a published
+  # port for a couple seconds after the old container is removed).
   #
   # NOTE this is deliberately NOT the same command as the one documented
   # above the `site` service and used by .vscode/tasks.json's manual
