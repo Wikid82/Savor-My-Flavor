@@ -5,13 +5,17 @@
 # OAuth Apps can't do this purely client-side). This compose file runs that
 # proxy as a self-hosted container.
 #
-# Image: njfamirm/decap-cms-github-backend
-#   https://github.com/njfamirm/decap-cms-github-backend
-#   Actively maintained as of this writing: v1.2.5 released 2026-08-01,
-#   latest commit 2026-07-22, published image at ghcr.io/njfamirm/decap-cms-github-backend.
+# Image: alukovenko/decapcms-oauth2
+#   https://github.com/alukovenko/decapcms-oauth2
 #   Implements the standard Decap/Netlify CMS GitHub OAuth proxy protocol
 #   (GET /auth?provider=github -> redirect to GitHub -> GET /callback -> postMessage
 #   the access token back to the Decap CMS admin window).
+#   Previously ran njfamirm/decap-cms-github-backend, but its GET /auth route
+#   hung indefinitely - traced to its HTTP framework dependency
+#   (@alwatr/nano-server) being archived upstream with no fix shipped.
+#   Swapped for this Go-based image instead (no large JS dependency tree,
+#   single static binary). One tradeoff: this image hardcodes the OAuth
+#   "repo,user" scope rather than taking it from an env var.
 #
 # Prerequisite (manual, NOT automated here): Jeremy must register a GitHub
 # OAuth App for this repo (Settings > Developer settings > OAuth Apps) and set
@@ -129,23 +133,28 @@ services:
       - smf
 
   decap-oauth:
-    image: ghcr.io/njfamirm/decap-cms-github-backend:1
+    # Replaced ghcr.io/njfamirm/decap-cms-github-backend: its GET /auth route
+    # hung indefinitely (confirmed via direct testing - the underlying HTTP
+    # framework it depends on, @alwatr/nano-server, is archived upstream with
+    # no fix shipped). This image's /auth and /callback routes match what
+    # Charon's existing reverse-proxy routes already point at, so no proxy
+    # change was needed, just this service's own config.
+    image: alukovenko/decapcms-oauth2:latest
     container_name: smf-decap-oauth
     restart: unless-stopped
     environment:
-      # Required. The service fails fast with a clear error at startup if
-      # these are missing or left as placeholders - see config.ts in the
-      # upstream repo, which throws before the server starts listening.
-      OAUTH_GITHUB_CLIENT_ID: ${OAUTH_CLIENT_ID}
-      OAUTH_GITHUB_CLIENT_SECRET: ${OAUTH_CLIENT_SECRET}
-      # Optional. Defaults to "repo" if unset. NOTE: GitHub's "repo" OAuth
-      # scope grants read/write access to EVERY public and private repo the
-      # authenticating GitHub user can reach - not just this one. See
-      # .env.example for the narrower "public_repo" alternative if the real
-      # repo ends up public.
-      OAUTH_GITHUB_SCOPE: ${OAUTH_SCOPE:-repo}
-      HOST: 0.0.0.0
-      PORT: 8000
+      # Required. GitHub OAuth App credentials - same .env names as before.
+      OAUTH_CLIENT_ID: ${OAUTH_CLIENT_ID}
+      OAUTH_CLIENT_SECRET: ${OAUTH_CLIENT_SECRET}
+      # This image hardcodes the "repo,user" OAuth scope (no env var to
+      # narrow it) - OAUTH_SCOPE in .env.example no longer applies here.
+      SERVER_HOST: 0.0.0.0
+      # Kept at 8000 (the previous image's port) so Charon's existing
+      # /auth, /callback route upstream target didn't need to change.
+      SERVER_PORT: 8000
+      # Checked against the popup's postMessage origin before it's handed
+      # the access token - must be the public site's own origin.
+      TRUSTED_ORIGIN: ${ORIGIN}
     # Not published to the host by default: this service is meant to sit
     # behind a reverse proxy at a stable path/subdomain on ${ORIGIN} (the
     # public site's origin). Uncomment to reach it directly for local testing:

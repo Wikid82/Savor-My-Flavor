@@ -2,8 +2,9 @@ backend:
   name: github
   repo: Wikid82/Savor-My-Flavor
   branch: main
-  # decap-oauth is reverse-proxied at /oauth on the public site's origin
-  # (Charon route: host smftestsite.hatfieldhosted.com, path /oauth, /oauth/*).
+  # decap-oauth is reverse-proxied at /auth and /callback on the public
+  # site's origin (Charon routes: host smftestsite.hatfieldhosted.com,
+  # paths /auth, /callback).
   base_url: https://smftestsite.hatfieldhosted.com
 
 media_folder: public/images/gallery
