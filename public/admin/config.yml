@@ -1,13 +1,10 @@
 backend:
   name: github
-  repo: <owner>/<repo>   # TODO: fill in before deploy
+  repo: Wikid82/Savor-My-Flavor
   branch: main
-  # Task 12 deploys the decap-oauth service (docker-compose.yml) behind a
-  # reverse proxy at a path/subdomain on the public site's origin. The
-  # reverse-proxy routing itself isn't decided by Task 12, so this stays a
-  # placeholder until that's wired up - update it to the real reachable URL
-  # (e.g. https://testsite.<homelabdomain>.com/oauth) once deployed.
-  base_url: https://testsite.<homelabdomain>.com/oauth   # TODO: fill in real reverse-proxy URL for decap-oauth once deployed
+  # decap-oauth is reverse-proxied at /oauth on the public site's origin
+  # (Charon route: host smftestsite.hatfieldhosted.com, path /oauth, /oauth/*).
+  base_url: https://smftestsite.hatfieldhosted.com
 
 media_folder: public/images/gallery
 public_folder: /images/gallery
