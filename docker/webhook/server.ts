@@ -42,19 +42,23 @@ if (!WEBHOOK_SECRET) {
 // a separate userspace process (rootlesskit) rather than the kernel. Even
 // after `docker compose stop site && docker compose rm -f site` fully
 // completes (confirmed in logs - "Removed" logged before the next step
-// runs), rootlesskit can take a moment longer to actually close its
-// listener on 8020: the very next `docker compose up -d site` still hit
-// "address already in use" immediately after a clean removal, with nothing
-// else on the host holding that port. So this isn't an ordering bug fixable
-// by sequencing alone - it's rootlesskit's own forwarder lagging behind the
-// container's removal. The retry loop below gives it a couple of seconds to
-// catch up, retrying `up -d site` instead of failing on the first attempt.
+// runs), rootlesskit can take a while longer to actually close its listener
+// on 8020: `up -d site` right after a clean removal has been observed to
+// fail on "address already in use" anywhere from under a second up past 10
+// seconds later, with nothing else on the host holding that port - the lag
+// is variable, not a fixed short delay. A first version of this retry loop
+// used 5 attempts / 2s apart (10s total) and still wasn't always enough.
+// 20 attempts / 3s apart (60s total) gives a much wider margin; if it's
+// still not enough, the real fix is to stop publishing a host port for
+// `site` at all and have the reverse proxy reach it over the `smf` Docker
+// network by container name instead (no host port = no rootlesskit lag to
+// race), the same way the webhook/decap-oauth setup could.
 const REBUILD_COMMAND = [
   'git pull --ff-only origin main',
   'docker compose build site',
   'docker compose stop site',
   'docker compose rm -f site',
-  'n=0; until docker compose up -d site; do n=$((n+1)); if [ "$n" -ge 5 ]; then exit 1; fi; echo "up -d site failed (attempt $n/5) - likely still waiting on rootlesskit to release port 8020, retrying in 2s..." >&2; sleep 2; done',
+  'n=0; until docker compose up -d site; do n=$((n+1)); if [ "$n" -ge 20 ]; then exit 1; fi; echo "up -d site failed (attempt $n/20) - likely still waiting on rootlesskit to release port 8020, retrying in 3s..." >&2; sleep 3; done',
 ].join(' && ');
 
 // GitHub webhook payloads are at most 25 MB. Reject anything larger while
