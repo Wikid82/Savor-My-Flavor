@@ -149,8 +149,8 @@ services:
     # Not published to the host by default: this service is meant to sit
     # behind a reverse proxy at a stable path/subdomain on ${ORIGIN} (the
     # public site's origin). Uncomment to reach it directly for local testing:
-    # ports:
-    #   - "8030:8000"
+    ports:
+       - "8000:8000"
     networks:
       - smf
 
