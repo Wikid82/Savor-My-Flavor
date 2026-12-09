@@ -24,11 +24,21 @@ collections:
     # still worked, since it already has a filename). "name" is the closest
     # thing this collection has to a title.
     identifier_field: name
+    # Lets entries live in category subfolders (e.g. src/content/menu/entrees/,
+    # src/content/menu/lent/) for easier browsing/editing directly in the repo.
+    # Decap still finds and edits every entry no matter which subfolder (or no
+    # subfolder) it's in - this only changes where NEW entries get filed.
+    nested:
+      depth: 100
     fields:
       - { label: Name, name: name, widget: string }
       - { label: Description, name: description, widget: text, required: false }
       - { label: Price, name: price, widget: number, value_type: float, min: 0, step: 0.01 }
       - { label: Category, name: category, widget: string }
+      # The special "meta: true" path field shown when creating a new entry -
+      # type a subfolder + filename (e.g. "entrees/falafel-wrap") to file it
+      # under a category; leave blank to drop it straight in src/content/menu/.
+      - { label: Path, name: path, widget: string, meta: true, required: false, hint: "Optional - e.g. entrees/falafel-wrap to sort into a category subfolder." }
   - name: schedule
     label: Weekly Schedule
     folder: src/content/schedule
