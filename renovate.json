@@ -6,7 +6,7 @@
     ":separateMultipleMajorReleases",
     "helpers:pinGitHubActionDigests"
   ],
-  "baseBranchPatterns": ["development"],
+  "baseBranchPatterns": ["main"],
   "semanticCommitType": "deps",
   "semanticCommitScope": null,
   "postUpdateOptions": ["npmDedupe"],
