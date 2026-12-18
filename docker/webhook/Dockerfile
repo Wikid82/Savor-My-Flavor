@@ -17,7 +17,7 @@
 # (entrypoint.sh needs it to read the mounted socket's GID and create a
 # matching group), but entrypoint.sh drops to `webhook` via su-exec before
 # the Node process itself ever runs - the app code never executes as root.
-FROM node:26.14.0-alpine@sha256:454d0b047f8c94058fee4e5c4c05c6ff84eb61989321c334cbb6f343f295a9eb
+FROM node:26.15.1-alpine@sha256:5f34ae846dc28d3666d2929d94301a3cf79ca946c36f467525ee869dfb171e33
 
 # docker-cli-compose provides `docker compose`; docker-cli provides `docker`.
 # su-exec drops privileges without the extra overhead/surface of a full su.
