@@ -12,7 +12,7 @@
     "start": "tsx server.ts"
   },
   "dependencies": {
-    "tsx": "^4.19.2"
+    "tsx": "^4.23.16"
   },
   "devDependencies": {
     "vitest": "^5.1.2"
