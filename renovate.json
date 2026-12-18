@@ -1,18 +1,34 @@
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
   "extends": [
-    "config:recommended"
+    "config:recommended",
+    ":semanticCommits",
+    ":separateMultipleMajorReleases",
+    "helpers:pinGitHubActionDigests"
   ],
-  "packageRules": [
-    {
-      "matchUpdateTypes": [
-        "minor",
-        "patch",
-        "pin",
-        "digest"
-      ],
-      "automerge": true
-    }
-  ],
-  "platformAutomerge": true
+  "baseBranchPatterns": ["development"],
+  "semanticCommitType": "deps",
+  "semanticCommitScope": null,
+  "postUpdateOptions": ["npmDedupe"],
+  "skipInstalls": false,
+  "timezone": "America/New_York",
+  "dependencyDashboard": {
+    "enabled": true
+  },
+  "dependencyDashboardApproval": false,
+  "prConcurrentLimit": 10,
+  "prHourlyLimit": 0,
+  "labels": ["dependencies"],
+  "minimumReleaseAge": null,
+  "rebaseWhen": "auto",
+  "rangeStrategy": "bump",
+  "automerge": true,
+  "automergeType": "pr",
+  "platformAutomerge": true,
+  "vulnerabilityAlerts": {
+    "enabled": true,
+    "dependencyDashboardApproval": false,
+    "automerge": true,
+    "labels": ["security", "vulnerability"]
+  }
 }
