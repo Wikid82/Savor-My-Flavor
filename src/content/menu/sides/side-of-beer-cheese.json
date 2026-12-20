@@ -2,5 +2,5 @@
   "name": "Side of Beer Cheese",
   "price": 1.75,
   "category": "Sides",
-  "enabled": false
+  "enabled": true
 }

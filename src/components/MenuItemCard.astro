@@ -13,7 +13,12 @@ const currencyFormatter = new Intl.NumberFormat('en-US', {
 });
 ---
 
-<div class="card bg-white shadow-sm border border-brand-grey-light">
+<div class="card relative bg-white shadow-sm border border-brand-grey-light">
+	{item.data.isNew && (
+		<span class="absolute -top-3 left-4 z-10 bg-brand-red text-white text-xs font-bold uppercase tracking-wider pl-3 pr-5 py-1 shadow-md [clip-path:polygon(0_0,100%_0,calc(100%-8px)_50%,100%_100%,0_100%)]">
+			New Item
+		</span>
+	)}
 	{item.data.image && (
 		<figure class="aspect-video overflow-hidden">
 			<img

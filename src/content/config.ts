@@ -11,4 +11,6 @@ export const menuItemSchema = z.object({
   image: z.string().optional(),
   // Lets the owner hide an item without deleting it (seasonal/occasional items).
   enabled: z.boolean().default(true),
+  // Shows a "New Item" ribbon on the menu card.
+  isNew: z.boolean().default(false),
 });

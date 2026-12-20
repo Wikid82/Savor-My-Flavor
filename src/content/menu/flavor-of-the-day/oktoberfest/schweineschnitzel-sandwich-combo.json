@@ -4,5 +4,6 @@
   "price": 18,
   "category": "Flavor of the Day",
   "subcategory": "Oktoberfest",
-  "enabled": true
+  "enabled": true,
+  "isNew": true
 }

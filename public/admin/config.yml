@@ -81,6 +81,7 @@ collections:
       - { label: Category, name: category, widget: string }
       - { label: Sub-category, name: subcategory, widget: string, required: false, hint: "Optional heading inside the category, e.g. Lent, Greek or Oktoberfest under Flavor of the Day. Leave blank for no sub-heading." }
       - { label: Show on menu, name: enabled, widget: boolean, default: true, hint: "Turn off to hide this item from the Menu page without deleting it." }
+      - { label: Show "New Item" ribbon, name: isNew, widget: boolean, default: false, required: false, hint: "Adds a New Item ribbon to this item's card on the Menu page." }
       # Pinned to its own public/images/menu/ folder (field-level override,
       # "/" anchors it to the repo root) so menu photos stay separate from
       # the Gallery page's images, regardless of which category subfolder
