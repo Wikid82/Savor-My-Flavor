@@ -76,8 +76,8 @@ const sortedSubs = (category: string) => [...groups.get(category)!.subs.keys()].
 					</div>
 				)}
 				{sortedSubs(category).map((sub) => (
-					<div class="mt-8">
-						<h3 class="text-xl font-bold text-brand-red mb-3">{sub}</h3>
+					<div class="mt-8 pl-4 border-l-4 border-brand-orange">
+						<h3 class="text-base font-semibold uppercase tracking-wide text-brand-grey-dark mb-3">{sub}</h3>
 						<div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
 							{groups.get(category)!.subs.get(sub)!.map((item) => <MenuItemCard item={item} />)}
 						</div>
