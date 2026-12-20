@@ -3,7 +3,7 @@ import Layout from '../layouts/Layout.astro';
 import { getCollection } from 'astro:content';
 import categorySettings from '../content/menu-categories.json';
 
-const items = await getCollection('menu');
+const items = await getCollection('menu', ({ data }) => data.enabled);
 const categoryOrder = categorySettings.order;
 
 const currencyFormatter = new Intl.NumberFormat('en-US', {

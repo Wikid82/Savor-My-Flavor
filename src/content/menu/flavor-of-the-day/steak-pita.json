@@ -1,0 +1,7 @@
+{
+  "name": "Steak Pita",
+  "description": "Our tender shaved ribeye with peppers & onions, cheese, lettuce, tomato, & drizzled with ranch on a warm pita.",
+  "price": 15,
+  "category": "Flavor of the Day",
+  "enabled": true
+}

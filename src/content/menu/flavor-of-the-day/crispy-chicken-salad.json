@@ -1,0 +1,7 @@
+{
+  "name": "Crispy Chicken Salad",
+  "description": "Lettuce, tomato, cheese, & topped with crispy chicken & French Fries. Choose your style: Plain, BBQ, or Buffalo.",
+  "price": 14,
+  "category": "Flavor of the Day",
+  "enabled": false
+}

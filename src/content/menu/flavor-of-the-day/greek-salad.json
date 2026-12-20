@@ -1,0 +1,7 @@
+{
+  "name": "Greek Salad",
+  "description": "Lettuce, shaved tender Gyro meat, tomato, diced onion, French Fries, & topped with Feta cheese. Served with Greek Dressing & a side of tzatziki.",
+  "price": 15,
+  "category": "Flavor of the Day",
+  "enabled": false
+}

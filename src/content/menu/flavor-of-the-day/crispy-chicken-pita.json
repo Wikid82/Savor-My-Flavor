@@ -1,0 +1,7 @@
+{
+  "name": "Crispy Chicken Pita",
+  "description": "Your choice of Plain, BBQ, or Buffalo crispy chicken with cheese, lettuce, tomato, & drizzled with ranch on a warm pita.",
+  "price": 15,
+  "category": "Flavor of the Day",
+  "enabled": true
+}

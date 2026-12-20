@@ -5,6 +5,12 @@ describe('menuItemSchema', () => {
   it('accepts a valid item', () => {
     expect(() => menuItemSchema.parse({ name: 'Gyro Plate', price: 11.5, category: 'Entrees' })).not.toThrow();
   });
+  it('defaults enabled to true', () => {
+    expect(menuItemSchema.parse({ name: 'Gyro Plate', price: 11.5, category: 'Entrees' }).enabled).toBe(true);
+  });
+  it('accepts enabled: false', () => {
+    expect(menuItemSchema.parse({ name: 'Gyro Plate', price: 11.5, category: 'Entrees', enabled: false }).enabled).toBe(false);
+  });
   it('rejects a negative price', () => {
     expect(() => menuItemSchema.parse({ name: 'Gyro Plate', price: -1, category: 'Entrees' })).toThrow();
   });

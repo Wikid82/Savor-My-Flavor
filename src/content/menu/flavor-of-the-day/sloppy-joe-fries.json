@@ -1,0 +1,7 @@
+{
+  "name": "Sloppy Joe Fries",
+  "description": "Our homemade Sloppy Joe over French Fries & topped with cheese. Served with a side of sour cream.",
+  "price": 15,
+  "category": "Flavor of the Day",
+  "enabled": false
+}

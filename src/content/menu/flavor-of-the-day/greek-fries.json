@@ -1,0 +1,7 @@
+{
+  "name": "Greek Fries",
+  "description": "French fries, Feta cheese, our tender shaved Gyro meat, & topped with lettuce, tomato, & fresh onion. Served with a side of tzatziki.",
+  "price": 16,
+  "category": "Flavor of the Day",
+  "enabled": true
+}

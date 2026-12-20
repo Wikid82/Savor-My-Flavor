@@ -1,0 +1,7 @@
+{
+  "name": "Steak Salad",
+  "description": "Lettuce, tomato, cheese, & topped with shaved tender ribeye & French Fries.",
+  "price": 15,
+  "category": "Flavor of the Day",
+  "enabled": false
+}
