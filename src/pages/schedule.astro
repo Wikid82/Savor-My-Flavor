@@ -1,117 +1,124 @@
 ---
 import Layout from '../layouts/Layout.astro';
-import { getCollection } from 'astro:content';
-
-// "Today's location" has to be computed in the visitor's browser, not at
-// build time: a static site's build-time pick of "today" freezes at
-// whatever day the last rebuild happened to run on (see the design doc's
-// "'Current location' on a static site" section, which also explicitly
-// rejected a timed rebuild for the same reason). So every schedule entry
-// is rendered into the page as data, and a client-side script (below)
-// picks "today" and fills in the card once it runs. The markup below is
-// the no-JS/not-yet-run fallback - it always shows the "no stop scheduled"
-// message by default, which the script replaces if it finds a match.
-const rawEntries = await getCollection('schedule');
-const entries = rawEntries.map((entry) => entry.data);
-
-const WEEKDAY_ORDER = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
-const sortedEntries = [...entries].sort(
-  (a, b) => WEEKDAY_ORDER.indexOf(a.day) - WEEKDAY_ORDER.indexOf(b.day)
-);
 ---
 
 <Layout title="Schedule | Savor My Flavor">
-	<div class="max-w-4xl mx-auto px-4 py-12">
-		<h1 class="text-4xl font-bold text-brand-red mb-8">Schedule &amp; Current Location</h1>
+	<div class="max-w-5xl mx-auto px-4 py-12">
+		<h1 class="text-4xl font-bold text-brand-red mb-8">Schedule</h1>
 
-		<section class="mb-10">
-			<h2 class="text-2xl font-bold text-brand-red mb-4">Today</h2>
+		<div class="flex items-center justify-between mb-4 gap-2">
+			<button id="cal-prev" type="button" class="btn btn-sm" aria-label="Previous month">&larr;</button>
+			<h2 id="cal-title" class="text-2xl font-bold text-brand-red text-center flex-1"></h2>
+			<button id="cal-today" type="button" class="btn btn-sm">Today</button>
+			<button id="cal-next" type="button" class="btn btn-sm" aria-label="Next month">&rarr;</button>
+		</div>
 
-			<!-- Default/fallback, shown until (or unless) the client script below
-			     runs and finds a match for today. -->
-			<p id="today-fallback" class="text-brand-grey-dark">
-				No stop scheduled today &mdash; check our Facebook page.
-			</p>
+		<p id="cal-error" class="text-brand-grey-dark hidden">
+			We couldn&rsquo;t load the schedule right now &mdash; check our Facebook page.
+		</p>
 
-			<!-- Filled in and unhidden by the client script if today matches a
-			     schedule entry. Stays empty/hidden otherwise. -->
-			<div id="today-card" class="card bg-white shadow-sm border border-brand-grey-light hidden">
-				<div class="card-body">
-					<h3 id="today-location-name" class="card-title text-brand-grey-dark"></h3>
-					<p id="today-address" class="text-brand-grey-dark"></p>
-					<p id="today-time" class="text-brand-grey-dark"></p>
-					<div class="mt-4 aspect-video w-full overflow-hidden rounded-box border border-brand-grey-light">
-						<iframe
-							id="today-map"
-							class="w-full h-full"
-							loading="lazy"
-							referrerpolicy="no-referrer-when-downgrade"
-							title="Map to today's location"
-						></iframe>
-					</div>
-				</div>
+		<!-- Month grid (sm and up) -->
+		<div id="cal-grid-wrap" class="hidden sm:block">
+			<div class="grid grid-cols-7 text-center text-sm font-semibold text-brand-grey-dark border-b border-brand-grey-light">
+				<div class="py-2">Sun</div><div class="py-2">Mon</div><div class="py-2">Tue</div><div class="py-2">Wed</div>
+				<div class="py-2">Thu</div><div class="py-2">Fri</div><div class="py-2">Sat</div>
 			</div>
-		</section>
+			<div id="cal-grid" class="grid grid-cols-7 border-l border-brand-grey-light"></div>
+		</div>
 
-		<!-- All schedule entries, for the client script to read - never
-		     pre-selected at build time (see comment above). -->
-		<script type="application/json" id="schedule-data" set:html={JSON.stringify(entries)} />
-
-		<script>
-			import { getTodaysEntry } from '../lib/today-location';
-
-			const dataEl = document.getElementById('schedule-data');
-			const entries = dataEl ? JSON.parse(dataEl.textContent || '[]') : [];
-			const todaysEntry = getTodaysEntry(entries);
-
-			if (todaysEntry) {
-				const fallback = document.getElementById('today-fallback');
-				const card = document.getElementById('today-card');
-				const nameEl = document.getElementById('today-location-name');
-				const addressEl = document.getElementById('today-address');
-				const timeEl = document.getElementById('today-time');
-				const mapEl = document.getElementById('today-map');
-
-				if (nameEl) nameEl.textContent = todaysEntry.locationName;
-				if (addressEl) addressEl.textContent = todaysEntry.address;
-				if (timeEl) timeEl.textContent = `${todaysEntry.startTime} – ${todaysEntry.endTime}`;
-				if (mapEl instanceof HTMLIFrameElement) {
-					mapEl.src = `https://maps.google.com/maps?q=${encodeURIComponent(todaysEntry.address)}&output=embed`;
-					mapEl.title = `Map to ${todaysEntry.locationName}`;
-				}
-				if (fallback) fallback.classList.add('hidden');
-				if (card) card.classList.remove('hidden');
-			}
-		</script>
-
-		<section>
-			<h2 class="text-2xl font-bold text-brand-red mb-4">Weekly Schedule</h2>
-			{sortedEntries.length === 0 ? (
-				<p class="text-brand-grey-dark">The schedule is being updated. Check back soon.</p>
-			) : (
-				<div class="overflow-x-auto">
-					<table class="table bg-white">
-						<thead>
-							<tr class="text-brand-grey-dark">
-								<th>Day</th>
-								<th>Time</th>
-								<th>Location</th>
-								<th>Address</th>
-							</tr>
-						</thead>
-						<tbody>
-							{sortedEntries.map((entry) => (
-								<tr class="text-brand-grey-dark">
-									<td>{entry.day}</td>
-									<td>{entry.startTime} &ndash; {entry.endTime}</td>
-									<td>{entry.locationName}</td>
-									<td>{entry.address}</td>
-								</tr>
-							))}
-						</tbody>
-					</table>
-				</div>
-			)}
-		</section>
+		<!-- Agenda list (phones) -->
+		<div id="cal-agenda" class="sm:hidden grid gap-3"></div>
+		<p id="cal-empty" class="text-brand-grey-dark mt-4 hidden">Nothing scheduled this month.</p>
 	</div>
 </Layout>
+
+<script>
+	import {
+		groupByDay, monthGrid, dayKey, formatTimeRange, mapEmbedUrl,
+		type CalendarEvent,
+	} from '../lib/calendar';
+	import { fetchEvents } from '../lib/calendar-client';
+	import { siteTimeZone } from '../lib/site-info';
+
+	const $ = (id: string) => document.getElementById(id)!;
+	const grid = $('cal-grid');
+	const agenda = $('cal-agenda');
+	const title = $('cal-title');
+
+	const todayKey = dayKey(new Date(), siteTimeZone);
+	let [year, month] = todayKey.split('-').map(Number);
+
+	const events = await fetchEvents();
+	if (!events) {
+		$('cal-error').classList.remove('hidden');
+		$('cal-grid-wrap').classList.add('hidden');
+		$('cal-grid-wrap').classList.remove('sm:block');
+	}
+	const byDay = groupByDay(events ?? [], siteTimeZone);
+
+	function el<K extends keyof HTMLElementTagNameMap>(tag: K, cls = '', text = '') {
+		const node = document.createElement(tag);
+		if (cls) node.className = cls;
+		if (text) node.textContent = text;
+		return node;
+	}
+
+	function stopBlock(event: CalendarEvent, compact: boolean) {
+		const box = el('div', compact ? 'text-xs leading-tight mt-1' : 'text-brand-grey-dark');
+		box.appendChild(el('div', 'font-semibold text-brand-red', event.title));
+		box.appendChild(el('div', '', formatTimeRange(event, siteTimeZone)));
+		if (event.location) {
+			const link = el('a', 'link', event.location) as HTMLAnchorElement;
+			link.href = `https://maps.google.com/?q=${encodeURIComponent(event.location)}`;
+			link.target = '_blank';
+			link.rel = 'noopener noreferrer';
+			box.appendChild(link);
+		}
+		return box;
+	}
+
+	function render() {
+		title.textContent = new Date(Date.UTC(year, month - 1, 1)).toLocaleDateString('en-US', {
+			timeZone: 'UTC', month: 'long', year: 'numeric',
+		});
+		grid.replaceChildren();
+		agenda.replaceChildren();
+		let count = 0;
+
+		for (const cell of monthGrid(year, month)) {
+			const dayEvents = byDay.get(cell.key) ?? [];
+			const box = el('div', 'min-h-24 p-1 border-r border-b border-brand-grey-light text-brand-grey-dark' + (cell.inMonth ? '' : ' bg-brand-grey-light/40 opacity-60'));
+			const num = el('div', 'text-sm' + (cell.key === todayKey ? ' font-bold text-white bg-brand-red rounded-full w-6 h-6 flex items-center justify-center' : ''), String(cell.day));
+			box.appendChild(num);
+			for (const event of dayEvents) box.appendChild(stopBlock(event, true));
+			grid.appendChild(box);
+
+			if (cell.inMonth && dayEvents.length) {
+				count += dayEvents.length;
+				const card = el('div', 'card bg-white shadow-sm border border-brand-grey-light');
+				const body = el('div', 'card-body p-4');
+				const label = new Date(`${cell.key}T00:00:00Z`).toLocaleDateString('en-US', { timeZone: 'UTC', weekday: 'long', month: 'long', day: 'numeric' });
+				body.appendChild(el('div', 'font-bold text-brand-grey-dark', label));
+				for (const event of dayEvents) body.appendChild(stopBlock(event, false));
+				card.appendChild(body);
+				agenda.appendChild(card);
+			}
+		}
+		$('cal-empty').classList.toggle('hidden', !events || count > 0);
+	}
+
+	function go(delta: number) {
+		const d = new Date(Date.UTC(year, month - 1 + delta, 1));
+		year = d.getUTCFullYear();
+		month = d.getUTCMonth() + 1;
+		render();
+	}
+
+	$('cal-prev').addEventListener('click', () => go(-1));
+	$('cal-next').addEventListener('click', () => go(1));
+	$('cal-today').addEventListener('click', () => {
+		[year, month] = todayKey.split('-').map(Number);
+		render();
+	});
+	render();
+</script>

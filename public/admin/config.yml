@@ -77,27 +77,3 @@ collections:
         required: false
         media_folder: "/public/images/menu"
         public_folder: "/images/menu"
-  - name: schedule
-    label: Weekly Schedule
-    folder: src/content/schedule
-    create: true
-    extension: json
-    format: json
-    # Same fix as the menu collection above - "locationName" stands in for
-    # the missing title/path field so creating a new entry doesn't throw.
-    identifier_field: locationName
-    # Without a custom slug, two entries that share a locationName (e.g.
-    # the same park visited on two different days) would generate the same
-    # filename and silently collide/overwrite each other. Prefixing with
-    # the day keeps each weekday's entry in its own file.
-    # NOTE: this collection has its own field named "day", which collides
-    # with Decap's built-in "{{day}}" slug tag (day-of-month of the entry's
-    # date, not this field). The explicit "fields." prefix is required to
-    # reference our custom field instead of the built-in one.
-    slug: "{{fields.day}}-{{slug}}"
-    fields:
-      - { label: Day, name: day, widget: select, options: [Monday, Tuesday, Wednesday, Thursday, Friday, Saturday, Sunday] }
-      - { label: Start Time, name: startTime, widget: string }
-      - { label: End Time, name: endTime, widget: string }
-      - { label: Location Name, name: locationName, widget: string }
-      - { label: Address, name: address, widget: string }

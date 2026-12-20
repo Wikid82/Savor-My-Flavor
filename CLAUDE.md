@@ -5,7 +5,7 @@ Marketing website for a friend's food truck business. The owner is not technical
 ## Client brief
 
 - **Goal:** marketing and discovery, not direct ordering. No online checkout.
-- **Typical content:** home/hero, menu, weekly schedule and current location, events and catering inquiry form, photo gallery, hours, contact, link to Facebook.
+- **Typical content:** home/hero, menu, monthly schedule (from the owner's calendar) and today's stop, events and catering inquiry form, photo gallery, hours, contact, link to Facebook.
 - **Maintainability comes first.** The owner edits the menu, schedule, and photos herself through the CMS (see below), without a developer. Code changes should keep that path working rather than routing routine content through files only a developer can edit.
 - **Branding:** palette taken from the logo. No special font and no existing copy, so use a clean system/web-safe or Google font stack and ask before writing marketing copy.
 
@@ -24,18 +24,18 @@ Marketing website for a friend's food truck business. The owner is not technical
 - **Astro** (TypeScript) + **Tailwind CSS v4** + **DaisyUI**. No React/Vue — plain Astro components only.
 - Tailwind v4 dropped the old JS-config format; `tailwind.config.mjs` is a compat shim (brand colors + the DaisyUI plugin) loaded only via the `@config "../../tailwind.config.mjs";` line in `src/styles/global.css`. Editing Tailwind colors/plugins means editing that file, not inventing a `tailwind.config.js`.
 - **Content collections:** registered in `src/content.config.ts` using the modern `glob` loader API (Astro 7 requires this form, not the legacy `src/content/config.ts`-as-registration pattern). The actual zod schemas live in `src/content/config.ts`:
-  - `menu`: `name`, `description` (optional), `price`, `category` — JSON files under `src/content/menu/`.
-  - `schedule`: `day` (enum of weekday names), `startTime`, `endTime`, `locationName`, `address` — JSON files under `src/content/schedule/`.
+  - `menu`: `name`, `description` (optional), `price`, `category`, `image` (optional) — JSON files under `src/content/menu/<category-slug>/`.
+  - Menu items also have `enabled` (boolean, default true) — the owner toggles "Show on menu" in the CMS to hide an item without deleting it; `menu.astro` filters on it.
 - **Pages** (`src/pages/`):
   - `index.astro` — home/hero, placeholder copy.
   - `menu.astro` — reads the `menu` collection.
-  - `schedule.astro` — weekly table plus today's location, via `src/lib/today-location.ts`'s `getTodaysEntry`; the map is a plain Google Maps iframe embed (no API key).
+  - `schedule.astro` — monthly calendar grid (agenda list on phones), rendered client-side from `/api/calendar` (see the `calendar` service below); helpers in `src/lib/calendar.ts`, tested. The home page's `TodaysStop.astro` component shows today's stop (with a Google Maps iframe embed, no API key) from the same feed. Days are bucketed in `siteTimeZone` (`src/lib/site-info.ts`).
   - `catering.astro` — events/catering inquiry form. **Visual-only, intentionally not wired to any backend** — no action/method/fetch/submit handler. Submitting it does nothing. Blocked on the owner setting up a real business email; don't wire this until that exists.
   - `gallery.astro` — lists `public/images/gallery/*` via `import.meta.glob`, using only the glob's **keys** (filenames), never its loader functions, so Vite's asset pipeline doesn't fingerprint/inline the images and break the stable `/images/gallery/<filename>` URLs the CMS writes.
   - `contact.astro` — placeholder hours/contact info; the shared Facebook URL lives in `src/lib/site-info.ts` (`facebookUrl`, also a placeholder — confirm the real one with the owner).
 - **Brand layout:** `src/layouts/Layout.astro` wraps every page.
-- **CMS:** Decap CMS at `public/admin/` (`index.html` + `config.yml`), GitHub backend. The owner edits menu/schedule/gallery entries through a form UI that commits straight to this repo. `config.yml`'s `repo:` and `base_url:` are filled in (`Wikid82/Savor-My-Flavor`, `https://smftestsite.hatfieldhosted.com`), reverse-proxied via Charon to the `decap-oauth` service's `/auth`/`/callback` routes. Decap's GitHub login needs a registered GitHub OAuth App; its Client ID/Secret go in `.env` (see `.env.example`), consumed by the `decap-oauth` compose service.
-- **Tests:** Vitest (`npm test`). Covers `src/lib/contrast.ts`, the zod schemas in `src/content/config.ts`, `src/lib/today-location.ts`, and `docker/webhook/verify-signature.ts`.
+- **CMS:** Decap CMS at `public/admin/` (`index.html` + `config.yml`), GitHub backend. The owner edits menu items and gallery photos through a form UI that commits straight to this repo. `config.yml`'s `repo:` and `base_url:` are filled in (`Wikid82/Savor-My-Flavor`, `https://smftestsite.hatfieldhosted.com`), reverse-proxied via Charon to the `decap-oauth` service's `/auth`/`/callback` routes. Decap's GitHub login needs a registered GitHub OAuth App; its Client ID/Secret go in `.env` (see `.env.example`), consumed by the `decap-oauth` compose service.
+- **Tests:** Vitest (`npm test`). Covers `src/lib/contrast.ts`, `src/lib/calendar.ts`, the zod schemas in `src/content/config.ts`, and `docker/webhook/verify-signature.ts`. The calendar service's parser tests run separately: `cd docker/calendar && npm test`.
 
 ## Self-hosted infra (`docker-compose.yml`, runs on Jeremy's VPS)
 
@@ -43,6 +43,7 @@ Compose project name is pinned to `smf` (not the checkout directory's basename �
 
 - **`site`** — the actual site. `Dockerfile` is a multi-stage build: `node:22.23.4-alpine` (not `node:20-alpine`, which is EOL and hit by CVE-2026-111497) compiles the Astro project to `dist/`, then `nginx:alpine` serves it. Container name `smf-site`, published on host port 8020.
 - **`decap-oauth`** — image `alukovenko/decapcms-oauth2`, makes Decap's GitHub-login OAuth flow work (GitHub OAuth Apps can't do the token exchange purely client-side). Container name `smf-decap-oauth`. Needs `OAUTH_CLIENT_ID`/`OAUTH_CLIENT_SECRET` in `.env`; `TRUSTED_ORIGIN` reuses the existing `ORIGIN` value. (Previously ran `ghcr.io/njfamirm/decap-cms-github-backend`, replaced after its `/auth` route was found to hang indefinitely — a dead end in its now-archived HTTP framework dependency, not a config issue.)
+- **`calendar`** (`docker/calendar/`) — the schedule's source of truth is the owner's calendar app, not files in this repo: event **title** = stop/venue name, event **Location** = street address. This service resolves the Google Calendar link in `CALENDAR_URL` (`.env`; accepts the embed link, calendar ID, or an iCal/secret-address URL — see `calendar-url.ts`; a private calendar's secret address must never be committed) to its iCal feed and fetches it, expands recurring events/EXDATEs with `node-ical`, caches ~15 min (serves stale on feed errors), and returns JSON. The `site` container's nginx (`docker/nginx/default.conf`) proxies `/api/calendar` to it over the `smf` network, so calendar edits go live within minutes with no rebuild. Its own package (own `npm install`/`npm test`, excluded from the root vitest run). If it is down, the site still serves; only the schedule/today's-stop show a "check Facebook" fallback. **The webhook rebuild only rebuilds `site`** — changes to `docker/calendar/` or a new `.env` value need a manual `docker compose up -d --build`.
 - **`webhook`** (`docker/webhook/`) — GitHub's repo webhook (Settings > Webhooks) POSTs here on every push to `main`. The service verifies the request's HMAC-SHA256 signature (`verify-signature.ts`, constant-time comparison) against `WEBHOOK_SECRET`, then runs the rebuild command below. This is what makes an owner's CMS edit go live with no human in the loop. Has host Docker-socket access and the compose project directory bind-mounted read-only at the *same absolute path* it's checked out at (compose identifies "its own" containers partly by recorded working directory) — but only ever runs the one fixed command below, never anything derived from the request body. **Important**: this VPS runs Docker in rootless mode alongside the normal system `docker.service` — two entirely separate daemons. The webhook's socket mount must point at the rootless daemon's real socket (`/run/user/1001/docker.sock`), not the standard `/var/run/docker.sock` (that's the OTHER, essentially unused rootful daemon) — see the `webhook` service's `volumes` comment in `docker-compose.yml` for the full story of what went wrong when it didn't.
 
 **Webhook's rebuild command** (`docker/webhook/server.ts`'s `REBUILD_COMMAND`): pulls, builds, explicitly stops+removes the old `site` container, then `docker compose up -d site`.
@@ -50,7 +51,7 @@ Compose project name is pinned to `smf` (not the checkout directory's basename �
 ## Deploy workflow
 
 - **Code changes** (anything other than CMS-managed content): rebuild manually via the `.vscode/tasks.json` "Rebuild site" task (`docker compose up -d --build`, all services — not the webhook's command above).
-- **Content changes** (menu/schedule/photos, via the Decap CMS): the CMS commits straight to `main`, GitHub's webhook fires, and the `webhook` service rebuilds automatically. No manual step.
+- **Content changes** (menu/photos, via the Decap CMS; the schedule comes from the calendar feed instead): the CMS commits straight to `main`, GitHub's webhook fires, and the `webhook` service rebuilds automatically. No manual step.
 
 ## Rules
 

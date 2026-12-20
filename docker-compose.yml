@@ -150,6 +150,25 @@ services:
     networks:
       - smf
 
+  # iCal -> JSON service for the Schedule page and the home page's "Today's
+  # stop". The truck owner just schedules stops in a normal calendar app
+  # (event title = venue, Location = street address); this fetches that
+  # calendar's feed server-side, so no rebuild/redeploy is needed when
+  # the calendar changes. The feed URL is a secret (anyone with it can read
+  # the calendar), so it lives in .env as CALENDAR_URL. Not published to
+  # the host: the `site` container's nginx proxies /api/calendar to it over
+  # the `smf` network.
+  calendar:
+    build:
+      context: ./docker/calendar
+      dockerfile: Dockerfile
+    container_name: smf-calendar
+    restart: unless-stopped
+    environment:
+      CALENDAR_URL: ${CALENDAR_URL}
+    networks:
+      - smf
+
   decap-oauth:
     # Replaced ghcr.io/njfamirm/decap-cms-github-backend: its GET /auth route
     # hung indefinitely (confirmed via direct testing - the underlying HTTP

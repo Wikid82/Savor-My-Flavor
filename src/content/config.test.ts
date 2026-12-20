@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { menuItemSchema, scheduleEntrySchema } from './config';
+import { menuItemSchema } from './config';
 
 describe('menuItemSchema', () => {
   it('accepts a valid item', () => {
@@ -16,20 +16,5 @@ describe('menuItemSchema', () => {
   });
   it('rejects an empty category', () => {
     expect(() => menuItemSchema.parse({ name: 'Gyro Plate', price: 11.5, category: '' })).toThrow();
-  });
-});
-
-describe('scheduleEntrySchema', () => {
-  it('accepts a valid entry', () => {
-    expect(() => scheduleEntrySchema.parse({
-      day: 'Monday', startTime: '11:00', endTime: '14:00',
-      locationName: 'Downtown Plaza', address: '123 Main St',
-    })).not.toThrow();
-  });
-  it('rejects an invalid day', () => {
-    expect(() => scheduleEntrySchema.parse({
-      day: 'Someday', startTime: '11:00', endTime: '14:00',
-      locationName: 'Downtown Plaza', address: '123 Main St',
-    })).toThrow();
   });
 });

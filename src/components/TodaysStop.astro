@@ -1,0 +1,74 @@
+---
+// "Today's stop" card. Filled in by a client script from /api/calendar so it
+// reflects the visitor's actual current day (a static build can't know that).
+// The markup below is the no-JS / not-yet-loaded fallback.
+---
+
+<section id="todays-stop" class="max-w-4xl mx-auto px-4 py-12">
+	<h2 class="text-2xl font-bold text-brand-red mb-4">Today&rsquo;s Stop</h2>
+
+	<p id="today-message" class="text-brand-grey-dark">
+		Checking today&rsquo;s stop&hellip;
+	</p>
+
+	<div id="today-list" class="grid gap-4"></div>
+
+	<template id="today-card-template">
+		<div class="card bg-white shadow-sm border border-brand-grey-light">
+			<div class="card-body">
+				<h3 data-name class="card-title text-brand-grey-dark"></h3>
+				<p data-address class="text-brand-grey-dark"></p>
+				<p data-time class="text-brand-grey-dark"></p>
+				<div class="mt-4 aspect-video w-full overflow-hidden rounded-box border border-brand-grey-light">
+					<iframe
+						data-map
+						class="w-full h-full"
+						loading="lazy"
+						referrerpolicy="no-referrer-when-downgrade"
+						title="Map to today's stop"
+					></iframe>
+				</div>
+			</div>
+		</div>
+	</template>
+
+	<p class="mt-4">
+		<a href="/schedule" class="link text-brand-red">See the full schedule</a>
+	</p>
+</section>
+
+<script>
+	import { todaysEvents, formatTimeRange, mapEmbedUrl } from '../lib/calendar';
+	import { fetchEvents } from '../lib/calendar-client';
+	import { siteTimeZone } from '../lib/site-info';
+
+	const message = document.getElementById('today-message')!;
+	const list = document.getElementById('today-list')!;
+	const template = document.getElementById('today-card-template') as HTMLTemplateElement;
+
+	const events = await fetchEvents();
+	if (!events) {
+		message.textContent = 'We couldn\u2019t load today\u2019s stop \u2014 check our Facebook page.';
+	} else {
+		const today = todaysEvents(events, siteTimeZone);
+		if (today.length === 0) {
+			message.textContent = 'No stop scheduled today \u2014 check our Facebook page.';
+		} else {
+			message.classList.add('hidden');
+			for (const event of today) {
+				const card = template.content.cloneNode(true) as DocumentFragment;
+				card.querySelector('[data-name]')!.textContent = event.title;
+				card.querySelector('[data-address]')!.textContent = event.location;
+				card.querySelector('[data-time]')!.textContent = formatTimeRange(event, siteTimeZone);
+				const map = card.querySelector('[data-map]') as HTMLIFrameElement;
+				if (event.location) {
+					map.src = mapEmbedUrl(event.location);
+					map.title = `Map to ${event.title}`;
+				} else {
+					map.parentElement!.remove();
+				}
+				list.appendChild(card);
+			}
+		}
+	}
+</script>

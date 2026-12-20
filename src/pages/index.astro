@@ -1,5 +1,6 @@
 ---
 import Layout from '../layouts/Layout.astro';
+import TodaysStop from '../components/TodaysStop.astro';
 ---
 
 <Layout title="Savor My Flavor">
@@ -16,9 +17,11 @@ import Layout from '../layouts/Layout.astro';
 					Placeholder tagline: great food, straight from the truck. (Confirm real copy with the owner.)
 				</p>
 				<a href="/schedule" class="btn btn-lg bg-brand-red text-white border-brand-red hover:bg-brand-red/90">
-					Find us today
+					See the schedule
 				</a>
 			</div>
 		</div>
 	</div>
+
+	<TodaysStop />
 </Layout>
