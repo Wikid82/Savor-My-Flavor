@@ -22,14 +22,24 @@ export function resolveCalendarUrl(input: string): string {
     return googleFeed(raw);
   }
 
+  // Strip wrapping quotes/brackets that sneak in when copy-pasting into .env.
+  let candidate = raw.replace(/^["'<]+|["'>]+$/g, '');
+  // webcal:// and webcals:// are just https feeds under another name.
+  candidate = candidate.replace(/^webcals?:\/\//i, 'https://');
+  // A link pasted without its scheme (calendar.google.com/...).
+  if (!/^[a-z][a-z0-9+.-]*:\/\//i.test(candidate) && /^[^\s/]+\.[^\s/]+\//.test(candidate)) {
+    candidate = `https://${candidate}`;
+  }
+
   let url: URL;
   try {
-    url = new URL(raw.replace(/^webcal:\/\//i, 'https://'));
+    url = new URL(candidate);
   } catch {
     throw new Error('calendar link is not a valid URL or calendar ID');
   }
   if (url.protocol !== 'https:' && url.protocol !== 'http:') {
-    throw new Error('calendar link must be an http(s) URL');
+    // Only the scheme is reported - the rest of the link may be a secret.
+    throw new Error(`calendar link must start with https:// (it starts with "${url.protocol}")`);
   }
 
   // Already a feed.

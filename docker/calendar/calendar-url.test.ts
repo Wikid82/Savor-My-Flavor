@@ -21,6 +21,15 @@ describe('resolveCalendarUrl', () => {
     expect(resolveCalendarUrl(secret)).toBe(secret);
     expect(resolveCalendarUrl('webcal://example.com/truck.ics')).toBe('https://example.com/truck.ics');
   });
+  it('is forgiving about webcals://, missing scheme and wrapping quotes', () => {
+    expect(resolveCalendarUrl('webcals://example.com/truck.ics')).toBe('https://example.com/truck.ics');
+    expect(resolveCalendarUrl(`calendar.google.com/calendar/embed?src=${encodeURIComponent(ID)}`)).toBe(FEED);
+    expect(resolveCalendarUrl(`"https://calendar.google.com/calendar/embed?src=${encodeURIComponent(ID)}"`)).toBe(FEED);
+  });
+  it('names only the scheme when rejecting', () => {
+    expect(() => resolveCalendarUrl('ftp://secret.example.com/a.ics')).toThrow(/"ftp:"/);
+    expect(() => resolveCalendarUrl('ftp://secret.example.com/a.ics')).not.toThrow(/secret/);
+  });
   it('rejects links it cannot use', () => {
     expect(() => resolveCalendarUrl('')).toThrow();
     expect(() => resolveCalendarUrl('https://example.com/some-page')).toThrow();
