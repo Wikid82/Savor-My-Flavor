@@ -2,6 +2,7 @@
   "name": "Schweineschnitzel Sandwich Combo",
   "description": "Bacon, breaded pork Schweineschnitzel, beer kraut, beer cheese on a hoagie bun. Served with a side of French Fries.",
   "price": 18,
-  "category": "Oktoberfest",
+  "category": "Flavor of the Day",
+  "subcategory": "Oktoberfest",
   "enabled": false
 }

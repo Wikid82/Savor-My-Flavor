@@ -2,6 +2,7 @@
   "name": "Deluxe Oktoberfest Sandwich Combo",
   "description": "Bacon, breaded pork Schweineschnitzel, kielbasa, beer kraut, beer cheese on a hoagie bun. Served with a side of French Fries.",
   "price": 19,
-  "category": "Oktoberfest",
+  "category": "Flavor of the Day",
+  "subcategory": "Oktoberfest",
   "enabled": false
 }

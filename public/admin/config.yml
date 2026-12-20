@@ -26,6 +26,19 @@ collections:
               Menu page (e.g. move "Staples" above "Lent"). Names must match
               a menu item's Category field exactly. A category not listed
               here just shows after these, alphabetically.
+      - name: subcategory_order
+        label: Sub-category Order
+        file: src/content/menu-subcategories.json
+        fields:
+          - label: Sub-category Order
+            name: order
+            widget: list
+            hint: >-
+              Drag to reorder the sub-headings (Lent, Greek, Oktoberfest...)
+              inside a category. Names must match a menu item's Sub-category
+              field exactly. Not listed here = shown after these,
+              alphabetically. A sub-heading only appears while at least one
+              of its items is shown.
   - name: menu
     label: Menu Items
     folder: src/content/menu
@@ -66,6 +79,7 @@ collections:
       - { label: Description, name: description, widget: text, required: false }
       - { label: Price, name: price, widget: number, value_type: float, min: 0, step: 0.01 }
       - { label: Category, name: category, widget: string }
+      - { label: Sub-category, name: subcategory, widget: string, required: false, hint: "Optional heading inside the category, e.g. Lent, Greek or Oktoberfest under Flavor of the Day. Leave blank for no sub-heading." }
       - { label: Show on menu, name: enabled, widget: boolean, default: true, hint: "Turn off to hide this item from the Menu page without deleting it." }
       # Pinned to its own public/images/menu/ folder (field-level override,
       # "/" anchors it to the repo root) so menu photos stay separate from

@@ -2,6 +2,7 @@
   "name": "Schweineschnitzel Beer Cheese Fries",
   "description": "French fries topped with chopped breaded pork Schweineschnitzel, homemade beer kraut, beer cheese, & bacon.",
   "price": 17,
-  "category": "Oktoberfest",
+  "category": "Flavor of the Day",
+  "subcategory": "Oktoberfest",
   "enabled": false
 }

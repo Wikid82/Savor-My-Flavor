@@ -2,6 +2,7 @@
   "name": "Kielbasa Beer Cheese Fries",
   "description": "French fries topped with chopped kielbasa, homemade beer kraut, beer cheese, & bacon.",
   "price": 16,
-  "category": "Oktoberfest",
+  "category": "Flavor of the Day",
+  "subcategory": "Oktoberfest",
   "enabled": false
 }

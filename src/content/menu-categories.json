@@ -1,3 +1,10 @@
 {
-  "order": ["Flavor of the Day", "Staples", "Kids", "Specials", "Oktoberfest", "Sides", "Beverages", "Lent"]
+  "order": [
+    "Staples",
+    "Kids",
+    "Specials",
+    "Sides",
+    "Beverages",
+    "Flavor of the Day"
+  ]
 }
