@@ -22,3 +22,6 @@ pnpm-debug.log*
 # OS and editor files
 .DS_Store
 .idea/
+
+# folders
+.menus/

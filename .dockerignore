@@ -11,3 +11,4 @@ docs
 !.env.example
 *.code-workspace
 renovate.json
+.menus
