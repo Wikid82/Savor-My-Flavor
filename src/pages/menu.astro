@@ -18,6 +18,10 @@ for (const item of items) {
   group.push(item);
   groups.set(category, group);
 }
+// Within each category, cheapest first; ties fall back to name.
+for (const group of groups.values()) {
+  group.sort((a, b) => a.data.price - b.data.price || a.data.name.localeCompare(b.data.name));
+}
 // Categories listed in menu-categories.json (editable in the CMS as "Menu
 // Settings") sort first, in that order; anything not listed there (e.g. a
 // brand-new category) falls after, alphabetically.
