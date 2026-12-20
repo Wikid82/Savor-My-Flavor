@@ -18,6 +18,12 @@ for (const item of items) {
   group.push(item);
   groups.set(category, group);
 }
+// Short blurbs shown under a category heading (placeholder wording - confirm with the owner).
+const categoryNotes: Record<string, string> = {
+  'Flavor of the Day': 'Our Flavor of the Day items rotate, so what\u2019s available changes from stop to stop.',
+  'Staples': 'These are the items we always have on the truck, subject to inventory.',
+};
+
 // Within each category, cheapest first; ties fall back to name.
 for (const group of groups.values()) {
   group.sort((a, b) => a.data.price - b.data.price || a.data.name.localeCompare(b.data.name));
@@ -47,7 +53,10 @@ const sortedCategories = [...groups.keys()].sort((a, b) => {
 
 		{sortedCategories.map((category) => (
 			<section class="mb-10">
-				<h2 class="text-2xl font-bold text-brand-red mb-4">{category}</h2>
+				<h2 class={`text-2xl font-bold text-brand-red ${categoryNotes[category] ? "mb-1" : "mb-4"}`}>{category}</h2>
+				{categoryNotes[category] && (
+					<p class="text-brand-grey-dark text-sm mb-4">{categoryNotes[category]}</p>
+				)}
 				<div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
 					{groups.get(category)!.map((item) => (
 						<div class="card bg-white shadow-sm border border-brand-grey-light">
