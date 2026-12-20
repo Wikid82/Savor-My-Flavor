@@ -24,7 +24,7 @@
   "rangeStrategy": "bump",
   "automerge": true,
   "automergeType": "pr",
-  "platformAutomerge": true,
+  "platformAutomerge": false,
   "vulnerabilityAlerts": {
     "enabled": true,
     "dependencyDashboardApproval": false,
