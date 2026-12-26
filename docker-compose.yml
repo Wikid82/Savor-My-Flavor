@@ -34,7 +34,7 @@
 # basename than the host checkout. Without a fixed name here, that command
 # would build/tag and start a second, differently-named "site" stack
 # instead of rebuilding the one actually running.
-name: smf
+name: savor-my-flavor
 
 services:
   # Savor My Flavor - the production Astro site, built to static files and
