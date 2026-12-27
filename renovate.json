@@ -24,13 +24,13 @@
   "minimumReleaseAge": null,
   "rebaseWhen": "auto",
   "rangeStrategy": "bump",
-  "automerge": true,
+  "automerge": false,
   "automergeType": "pr",
   "platformAutomerge": false,
   "vulnerabilityAlerts": {
     "enabled": true,
     "dependencyDashboardApproval": false,
-    "automerge": true,
+    "automerge": false,
     "labels": ["security", "vulnerability"]
   }
 }
