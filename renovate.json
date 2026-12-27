@@ -6,6 +6,8 @@
     ":separateMultipleMajorReleases",
     "helpers:pinGitHubActionDigests"
   ],
+  "reviewers": ["Wikid82"],
+  "assignees": ["Wikid82"],
   "baseBranchPatterns": ["main"],
   "semanticCommitType": "fix",
   "semanticCommitScope": "deps",
