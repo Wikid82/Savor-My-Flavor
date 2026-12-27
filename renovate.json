@@ -18,6 +18,7 @@
     "enabled": true
   },
   "dependencyDashboardApproval": false,
+  "prCreation": "immediate",
   "prConcurrentLimit": 10,
   "prHourlyLimit": 0,
   "labels": ["dependencies"],
@@ -30,6 +31,7 @@
   "vulnerabilityAlerts": {
     "enabled": true,
     "dependencyDashboardApproval": false,
+    "prCreation": "immediate",
     "automerge": false,
     "labels": ["security", "vulnerability"]
   }
