@@ -1,0 +1,42 @@
+# Assigns @Wikid82 to every opened issue and pull request (in-repo and forks),
+# and requests @Wikid82 as a reviewer only on pull requests from forks.
+# Uses pull_request_target so fork PRs have permission to update PR metadata;
+# never checks out or executes untrusted PR code.
+name: Auto-assign and review forks
+
+on:
+  issues:
+    types: [opened]
+  pull_request_target:
+    types: [opened]
+
+permissions: {}
+
+jobs:
+  triage:
+    name: Assign and request fork review
+    runs-on: ubuntu-latest
+    permissions:
+      issues: write
+      pull-requests: write
+    steps:
+      - name: Assign @Wikid82 and request review on fork PRs
+        env:
+          GH_TOKEN: ${{ github.token }}
+          EVENT_NAME: ${{ github.event_name }}
+          ITEM_NUMBER: ${{ github.event.pull_request.number || github.event.issue.number }}
+          HEAD_REPO_ID: ${{ github.event.pull_request.head.repo.id }}
+          BASE_REPO_ID: ${{ github.event.pull_request.base.repo.id }}
+          PR_AUTHOR: ${{ github.event.pull_request.user.login }}
+        run: |
+          gh api --silent --method POST \
+            "repos/${GITHUB_REPOSITORY}/issues/${ITEM_NUMBER}/assignees" \
+            -f 'assignees[]=Wikid82'
+
+          if [ "$EVENT_NAME" = "pull_request_target" ] \
+            && [ "$HEAD_REPO_ID" != "$BASE_REPO_ID" ] \
+            && [ "${PR_AUTHOR,,}" != "wikid82" ]; then
+            gh api --silent --method POST \
+              "repos/${GITHUB_REPOSITORY}/pulls/${ITEM_NUMBER}/requested_reviewers" \
+              -f 'reviewers[]=Wikid82'
+          fi

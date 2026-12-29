@@ -6,7 +6,6 @@
     ":separateMultipleMajorReleases",
     "helpers:pinGitHubActionDigests"
   ],
-  
   "assignees": ["Wikid82"],
   "baseBranchPatterns": ["main"],
   "semanticCommitType": "fix",
